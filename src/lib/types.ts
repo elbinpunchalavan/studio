@@ -1,0 +1,24 @@
+export interface Person {
+  id: string;
+  name: string;
+  birthDate?: string;
+  deathDate?: string;
+  notes?: string;
+  avatarUrl?: string;
+}
+
+export interface Relationship {
+  p1: string; // Person ID 1
+  p2: string; // Person ID 2
+  type: "spouse" | "parent"; // if parent, p1 is parent of p2
+}
+
+export interface FamilyTreeData {
+  people: Person[];
+  relationships: Relationship[];
+}
+
+export interface TreeNode extends Person {
+  spouses: Person[];
+  children: TreeNode[];
+}
