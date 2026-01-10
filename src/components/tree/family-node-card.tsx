@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
 import type { Person } from "@/lib/types";
-import { User, Heart, Plus, Users, GripVertical } from "lucide-react";
+import { Users, GripVertical, Eye } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Tooltip,
@@ -35,16 +35,14 @@ export function FamilyNodeCard({ person, spouses }: FamilyNodeCardProps) {
   };
   
   const getInitials = (name: string) => {
+    if (!name) return '';
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   }
 
   return (
     <div className="flex items-center w-full gap-4">
       <GripVertical className="text-muted-foreground h-5 w-5" aria-hidden="true"/>
-      <Card
-        className="flex-grow shadow-md hover:shadow-lg transition-shadow cursor-pointer w-full"
-        onClick={handleCardClick}
-      >
+      <Card className="flex-grow shadow-md w-full">
         <CardContent className="p-3 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Avatar>
@@ -59,7 +57,6 @@ export function FamilyNodeCard({ person, spouses }: FamilyNodeCardProps) {
             </div>
             {spouses.map((spouse) => (
               <div key={spouse.id} className="flex items-center gap-2 pl-4">
-                <Heart className="h-4 w-4 text-destructive" />
                  <Avatar>
                   <AvatarImage src={spouse.avatarUrl} alt={spouse.name} />
                   <AvatarFallback>{getInitials(spouse.name)}</AvatarFallback>
@@ -75,22 +72,41 @@ export function FamilyNodeCard({ person, spouses }: FamilyNodeCardProps) {
           </div>
 
           <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleAddChildClick}
-                  className="rounded-full"
-                >
-                  <Users className="h-5 w-5 text-accent" />
-                  <span className="sr-only">Add child</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Add Child</p>
-              </TooltipContent>
-            </Tooltip>
+            <div className="flex items-center gap-1">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                   <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={handleCardClick}
+                      className="rounded-full"
+                    >
+                      <Eye className="h-5 w-5" />
+                      <span className="sr-only">View Details</span>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>View Details</p>
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleAddChildClick}
+                    className="rounded-full"
+                  >
+                    <Users className="h-5 w-5 text-accent" />
+                    <span className="sr-only">Add child</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Add Child</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
           </TooltipProvider>
         </CardContent>
       </Card>

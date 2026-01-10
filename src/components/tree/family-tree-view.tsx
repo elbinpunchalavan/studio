@@ -11,14 +11,21 @@ import {
 } from "@/components/ui/accordion";
 import { FamilyNodeCard } from "./family-node-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Heart } from "lucide-react";
 
 function Node({ node }: { node: TreeNode }) {
   const hasChildren = node.children && node.children.length > 0;
 
   return (
     <AccordionItem value={node.id} className="border-b-0">
-      <AccordionTrigger className="hover:no-underline py-2 rounded-lg hover:bg-primary/20 [&[data-state=open]]:bg-primary/20">
-        <FamilyNodeCard person={node} spouses={node.spouses} />
+      <AccordionTrigger
+        className="hover:no-underline py-2 rounded-lg hover:bg-primary/20 [&[data-state=open]]:bg-primary/20"
+        showChevron={hasChildren}
+      >
+        <div className="flex items-center gap-2">
+            {node.spouses.length > 0 && <Heart className="h-4 w-4 text-destructive" />}
+            <FamilyNodeCard person={node} spouses={node.spouses} />
+        </div>
       </AccordionTrigger>
       {hasChildren && (
         <AccordionContent className="pl-6 border-l-2 border-primary/50 ml-6">
