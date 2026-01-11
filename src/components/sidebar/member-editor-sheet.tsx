@@ -28,9 +28,11 @@ import { Separator } from "@/components/ui/separator";
 import { suggestFamilyMemberInformation } from "@/ai/flows/suggest-family-member-information";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
+  gender: z.enum(["male", "female"]).optional(),
   birthDate: z.string().optional(),
   deathDate: z.string().optional(),
   notes: z.string().optional(),
@@ -88,6 +90,7 @@ function MemberForm() {
     defaultValues: isEdit
       ? {
           name: person.name,
+          gender: person.gender,
           birthDate: person.birthDate,
           deathDate: person.deathDate,
           notes: person.notes,
@@ -132,6 +135,36 @@ function MemberForm() {
               <FormLabel>Full Name</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., John Doe" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="gender"
+          render={({ field }) => (
+            <FormItem className="space-y-3">
+              <FormLabel>Gender</FormLabel>
+              <FormControl>
+                <RadioGroup
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                  className="flex space-x-4"
+                >
+                  <FormItem className="flex items-center space-x-2 space-y-0">
+                    <FormControl>
+                      <RadioGroupItem value="male" />
+                    </FormControl>
+                    <FormLabel className="font-normal">Male</FormLabel>
+                  </FormItem>
+                  <FormItem className="flex items-center space-x-2 space-y-0">
+                    <FormControl>
+                      <RadioGroupItem value="female" />
+                    </FormControl>
+                    <FormLabel className="font-normal">Female</FormLabel>
+                  </FormItem>
+                </RadioGroup>
               </FormControl>
               <FormMessage />
             </FormItem>

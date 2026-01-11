@@ -7,12 +7,10 @@ import { cn } from "@/lib/utils";
 
 interface FamilyNodeCardProps {
   person: Person;
-  gender?: "male" | "female";
 }
 
 export function FamilyNodeCard({
   person,
-  gender = "male",
 }: FamilyNodeCardProps) {
   const { viewMember } = useFamilyTreeStore((state) => ({
     viewMember: state.viewMember,
@@ -35,9 +33,11 @@ export function FamilyNodeCard({
   const birthYear = person.birthDate ? new Date(person.birthDate).getFullYear() : "";
 
   const bannerColorClass =
-    gender === "male"
+    person.gender === "male"
       ? "bg-blue-400"
-      : "bg-pink-400";
+      : person.gender === "female"
+      ? "bg-pink-400"
+      : "bg-gray-400";
 
   return (
     <div

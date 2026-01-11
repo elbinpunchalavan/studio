@@ -37,6 +37,11 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
 
   const birthYear1 = person.birthDate ? new Date(person.birthDate).getFullYear() : "";
   const birthYear2 = spouse.birthDate ? new Date(spouse.birthDate).getFullYear() : "";
+  
+  // Ensure person1 is always male if possible for consistent gradient
+  const person1 = person.gender === 'male' || spouse.gender === 'female' ? person : spouse;
+  const person2 = person1.id === person.id ? spouse : person;
+
 
   return (
     <div
@@ -48,32 +53,32 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
       
       <div className="flex items-center justify-center gap-4">
         {/* Person 1 */}
-        <div className="flex flex-col items-center gap-1 cursor-pointer" onClick={(e) => handleCardClick(e, person.id)}>
+        <div className="flex flex-col items-center gap-1 cursor-pointer" onClick={(e) => handleCardClick(e, person1.id)}>
           <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
-            <AvatarImage src={person.avatarUrl} alt={person.name} />
+            <AvatarImage src={person1.avatarUrl} alt={person1.name} />
             <AvatarFallback className="text-lg bg-gray-100">
-              {getInitials(person.name)}
+              {getInitials(person1.name)}
             </AvatarFallback>
           </Avatar>
           <div className="text-center">
-            <p className="font-bold text-xs text-foreground truncate w-24">{person.name}</p>
-            <p className="text-xs text-muted-foreground">{birthYear1}</p>
+            <p className="font-bold text-xs text-foreground truncate w-24">{person1.name}</p>
+            <p className="text-xs text-muted-foreground">{person1.birthDate ? new Date(person1.birthDate).getFullYear() : ""}</p>
           </div>
         </div>
 
         <Heart className="text-pink-400 shrink-0 h-5 w-5" />
 
         {/* Person 2 (Spouse) */}
-        <div className="flex flex-col items-center gap-1 cursor-pointer" onClick={(e) => handleCardClick(e, spouse.id)}>
+        <div className="flex flex-col items-center gap-1 cursor-pointer" onClick={(e) => handleCardClick(e, person2.id)}>
           <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
-            <AvatarImage src={spouse.avatarUrl} alt={spouse.name} />
+            <AvatarImage src={person2.avatarUrl} alt={person2.name} />
             <AvatarFallback className="text-lg bg-gray-100">
-              {getInitials(spouse.name)}
+              {getInitials(person2.name)}
             </AvatarFallback>
           </Avatar>
            <div className="text-center">
-            <p className="font-bold text-xs text-foreground truncate w-24">{spouse.name}</p>
-            <p className="text-xs text-muted-foreground">{birthYear2}</p>
+            <p className="font-bold text-xs text-foreground truncate w-24">{person2.name}</p>
+            <p className="text-xs text-muted-foreground">{person2.birthDate ? new Date(person2.birthDate).getFullYear() : ""}</p>
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 export interface Person {
   id: string;
   name: string;
+  gender?: "male" | "female";
   birthDate?: string;
   deathDate?: string;
   notes?: string;
