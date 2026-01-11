@@ -48,7 +48,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
   return (
     <div
       className={cn(
-        "w-72 h-40 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
+        "w-64 h-40 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
       )}
     >
       <div className="absolute top-0 left-0 right-0 h-1 flex">
@@ -56,7 +56,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
         <div className={cn("w-1/2 h-full", person2BannerColor)}></div>
       </div>
       
-      <div className="flex items-center justify-center gap-4">
+      <div className="flex items-center justify-center gap-2">
         {/* Person 1 */}
         <div className="flex flex-col items-center gap-1 cursor-pointer pt-1" onClick={(e) => handleCardClick(e, person1.id)}>
           <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
@@ -66,7 +66,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
             </AvatarFallback>
           </Avatar>
           <div className="text-center mt-2">
-            <p className="font-bold text-sm text-foreground truncate w-28">{person1.name}</p>
+            <p className="font-bold text-sm text-foreground truncate w-24">{person1.name}</p>
             <p className="text-xs text-muted-foreground">{birthYear1}</p>
           </div>
         </div>
@@ -82,7 +82,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
             </AvatarFallback>
           </Avatar>
            <div className="text-center mt-2">
-            <p className="font-bold text-sm text-foreground truncate w-28">{person2.name}</p>
+            <p className="font-bold text-sm text-foreground truncate w-24">{person2.name}</p>
             <p className="text-xs text-muted-foreground">{birthYear2}</p>
           </div>
         </div>
