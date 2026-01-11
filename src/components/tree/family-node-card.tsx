@@ -42,7 +42,7 @@ export function FamilyNodeCard({
   return (
     <div
       className={cn(
-        "w-36 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-center pt-6 pb-3 cursor-pointer group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
+        "w-36 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-8 pb-3 cursor-pointer group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
       )}
       onClick={handleCardClick}
     >
@@ -55,7 +55,7 @@ export function FamilyNodeCard({
         </AvatarFallback>
       </Avatar>
 
-      <div className="text-center mt-2 flex-grow flex flex-col justify-center">
+      <div className="text-center mt-4">
         <p className="font-bold text-sm text-foreground truncate w-32">{person.name}</p>
         <p className="text-xs text-muted-foreground">{birthYear}</p>
       </div>
