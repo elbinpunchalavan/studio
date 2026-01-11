@@ -48,7 +48,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
   return (
     <div
       className={cn(
-        "w-72 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-4 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
+        "w-72 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-3 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
       )}
     >
       <div className="absolute top-0 left-0 right-0 h-1 flex">
@@ -58,7 +58,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
       
       <div className="flex items-start justify-center gap-4">
         {/* Person 1 */}
-        <div className="flex flex-col items-center gap-1 cursor-pointer" onClick={(e) => handleCardClick(e, person1.id)}>
+        <div className="flex flex-col items-center gap-1 cursor-pointer pt-1" onClick={(e) => handleCardClick(e, person1.id)}>
           <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
             <AvatarImage src={person1.avatarUrl} alt={person1.name} />
             <AvatarFallback className="text-lg bg-gray-100">
@@ -66,15 +66,15 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
             </AvatarFallback>
           </Avatar>
           <div className="text-center mt-2">
-            <p className="font-bold text-xs text-foreground truncate w-24">{person1.name}</p>
+            <p className="font-bold text-sm text-foreground truncate w-28">{person1.name}</p>
             <p className="text-xs text-muted-foreground">{birthYear1}</p>
           </div>
         </div>
 
-        <Heart className="text-pink-400 shrink-0 h-5 w-5 mt-4" />
+        <Heart className="text-pink-400 shrink-0 h-5 w-5 mt-5" />
 
         {/* Person 2 (Spouse) */}
-        <div className="flex flex-col items-center gap-1 cursor-pointer" onClick={(e) => handleCardClick(e, person2.id)}>
+        <div className="flex flex-col items-center gap-1 cursor-pointer pt-1" onClick={(e) => handleCardClick(e, person2.id)}>
           <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
             <AvatarImage src={person2.avatarUrl} alt={person2.name} />
             <AvatarFallback className="text-lg bg-gray-100">
@@ -82,7 +82,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
             </AvatarFallback>
           </Avatar>
            <div className="text-center mt-2">
-            <p className="font-bold text-xs text-foreground truncate w-24">{person2.name}</p>
+            <p className="font-bold text-sm text-foreground truncate w-28">{person2.name}</p>
             <p className="text-xs text-muted-foreground">{birthYear2}</p>
           </div>
         </div>
