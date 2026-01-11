@@ -88,10 +88,15 @@ export default {
             height: '0',
           },
         },
+        popup: {
+          '0%, 100%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.2)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        popup: 'popup 1.5s ease-in-out infinite',
       },
     },
   },
