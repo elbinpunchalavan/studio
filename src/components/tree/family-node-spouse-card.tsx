@@ -71,7 +71,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
           </div>
         </div>
 
-        <Heart className="text-pink-400 shrink-0 h-5 w-5" />
+        <Heart className="text-pink-400 shrink-0 h-5 w-5 animate-pulse" />
 
         {/* Person 2 (Spouse) */}
         <div className="flex flex-col items-center gap-1 cursor-pointer pt-1" onClick={(e) => handleCardClick(e, person2.id)}>
