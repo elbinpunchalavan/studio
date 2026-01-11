@@ -3,27 +3,80 @@
 import type { Person } from "@/lib/types";
 import { FamilyNodeCard } from "./family-node-card";
 import { Heart } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
+import { cn } from "@/lib/utils";
 
 interface FamilyNodeSpouseCardProps {
   person: Person;
   spouses: Person[];
 }
 
+const getInitials = (name: string) => {
+  if (!name) return "";
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase();
+};
+
 export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardProps) {
-  const mainPersonGender = 'male'; 
-  const spouseGender = 'female';
+  const { viewMember } = useFamilyTreeStore();
+
+  if (spouses.length === 0) {
+    return <FamilyNodeCard person={person} />;
+  }
+
+  const spouse = spouses[0]; // Assuming one spouse for this combined card for now
+
+  const handleCardClick = (e: React.MouseEvent, personId: string) => {
+    e.stopPropagation();
+    viewMember(personId);
+  };
+
+  const birthYear1 = person.birthDate ? new Date(person.birthDate).getFullYear() : "";
+  const birthYear2 = spouse.birthDate ? new Date(spouse.birthDate).getFullYear() : "";
 
   return (
-    <div className="flex items-center justify-center gap-2">
-      <FamilyNodeCard person={person} gender={mainPersonGender} />
-      {spouses.length > 0 && (
-        <>
-          <Heart className="text-pink-400 shrink-0" />
-          {spouses.map((spouse) => (
-            <FamilyNodeCard key={spouse.id} person={spouse} gender={spouseGender} />
-          ))}
-        </>
+    <div
+      className={cn(
+        "w-64 h-36 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-center pt-6 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
       )}
+    >
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-400 to-pink-400"></div>
+      
+      <div className="flex items-center justify-center gap-4">
+        {/* Person 1 */}
+        <div className="flex flex-col items-center gap-1 cursor-pointer" onClick={(e) => handleCardClick(e, person.id)}>
+          <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
+            <AvatarImage src={person.avatarUrl} alt={person.name} />
+            <AvatarFallback className="text-lg bg-gray-100">
+              {getInitials(person.name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="text-center">
+            <p className="font-bold text-xs text-foreground truncate w-24">{person.name}</p>
+            <p className="text-xs text-muted-foreground">{birthYear1}</p>
+          </div>
+        </div>
+
+        <Heart className="text-pink-400 shrink-0 h-5 w-5" />
+
+        {/* Person 2 (Spouse) */}
+        <div className="flex flex-col items-center gap-1 cursor-pointer" onClick={(e) => handleCardClick(e, spouse.id)}>
+          <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
+            <AvatarImage src={spouse.avatarUrl} alt={spouse.name} />
+            <AvatarFallback className="text-lg bg-gray-100">
+              {getInitials(spouse.name)}
+            </AvatarFallback>
+          </Avatar>
+           <div className="text-center">
+            <p className="font-bold text-xs text-foreground truncate w-24">{spouse.name}</p>
+            <p className="text-xs text-muted-foreground">{birthYear2}</p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
