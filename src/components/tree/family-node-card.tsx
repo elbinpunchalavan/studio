@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
 import type { Person } from "@/lib/types";
-import { Plus, User, Repeat } from "lucide-react";
+import { Plus, Repeat } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Tooltip,
@@ -43,24 +43,24 @@ export function FamilyNodeCard({
 
   const birthYear = person.birthDate ? new Date(person.birthDate).getFullYear() : "";
 
-  const borderColorClass =
+  const bannerColorClass =
     gender === "male"
-      ? "border-blue-400 bg-blue-50/50"
-      : "border-red-400 bg-red-50/50";
+      ? "bg-blue-400"
+      : "bg-red-400";
   
   const plusButtonColorClass =
     gender === "male"
-      ? "bg-blue-100 hover:bg-blue-200"
-      : "bg-red-100 hover:bg-red-200";
+      ? "bg-blue-100 hover:bg-blue-200 text-blue-800"
+      : "bg-red-100 hover:bg-red-200 text-red-800";
 
   return (
     <div
       className={cn(
-        "w-36 h-48 rounded-lg border-2 shadow-lg relative flex flex-col items-center p-3 cursor-pointer group transition-all hover:shadow-xl hover:-translate-y-0.5",
-        borderColorClass
+        "w-36 rounded-lg bg-card shadow-lg relative flex flex-col items-center pt-8 pb-3 cursor-pointer group transition-all hover:shadow-xl hover:-translate-y-0.5 overflow-hidden"
       )}
       onClick={handleCardClick}
     >
+      <div className={cn("absolute top-0 left-0 right-0 h-2", bannerColorClass)}></div>
       <div className="absolute top-1 right-1">
         <TooltipProvider>
           <Tooltip>
@@ -76,7 +76,7 @@ export function FamilyNodeCard({
         </TooltipProvider>
       </div>
 
-      <Avatar className="h-20 w-20 mt-2 border-2 border-white">
+      <Avatar className="h-20 w-20 border-2 border-white shadow-sm">
         <AvatarImage src={person.avatarUrl} alt={person.name} />
         <AvatarFallback className="text-2xl">
           {getInitials(person.name)}
