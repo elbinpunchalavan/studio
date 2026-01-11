@@ -38,10 +38,12 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
   const birthYear1 = person.birthDate ? new Date(person.birthDate).getFullYear() : "";
   const birthYear2 = spouse.birthDate ? new Date(spouse.birthDate).getFullYear() : "";
   
-  // Ensure person1 is always male if possible for consistent gradient
-  const person1 = person.gender === 'male' || spouse.gender === 'female' ? person : spouse;
+  // Ensure person1 is always male if possible for consistent ordering
+  const person1 = person.gender === 'male' || (person.gender !== 'female' && spouse.gender === 'female') ? person : spouse;
   const person2 = person1.id === person.id ? spouse : person;
 
+  const person1BannerColor = person1.gender === 'male' ? 'bg-blue-400' : person1.gender === 'female' ? 'bg-pink-400' : 'bg-gray-400';
+  const person2BannerColor = person2.gender === 'male' ? 'bg-blue-400' : person2.gender === 'female' ? 'bg-pink-400' : 'bg-gray-400';
 
   return (
     <div
@@ -49,7 +51,10 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
         "w-64 h-36 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-center pt-6 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
       )}
     >
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-400 to-pink-400"></div>
+      <div className="absolute top-0 left-0 right-0 h-1 flex">
+        <div className={cn("w-1/2 h-full", person1BannerColor)}></div>
+        <div className={cn("w-1/2 h-full", person2BannerColor)}></div>
+      </div>
       
       <div className="flex items-center justify-center gap-4">
         {/* Person 1 */}
