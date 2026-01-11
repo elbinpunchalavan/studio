@@ -56,7 +56,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
         <div className={cn("w-1/2 h-full", person2BannerColor)}></div>
       </div>
       
-      <div className="flex items-start justify-center gap-4">
+      <div className="flex items-center justify-center gap-4">
         {/* Person 1 */}
         <div className="flex flex-col items-center gap-1 cursor-pointer pt-1" onClick={(e) => handleCardClick(e, person1.id)}>
           <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
@@ -71,7 +71,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
           </div>
         </div>
 
-        <Heart className="text-pink-400 shrink-0 h-5 w-5 mt-5" />
+        <Heart className="text-pink-400 shrink-0 h-5 w-5" />
 
         {/* Person 2 (Spouse) */}
         <div className="flex flex-col items-center gap-1 cursor-pointer pt-1" onClick={(e) => handleCardClick(e, person2.id)}>
