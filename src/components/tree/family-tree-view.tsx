@@ -1,14 +1,14 @@
 "use client";
 
+import React, { useState } from "react";
 import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
 import { buildHierarchy } from "@/lib/family-tree-processor";
 import type { TreeNode } from "@/lib/types";
 import { FamilyNodeCard } from "./family-node-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "../ui/button";
-import { Plus } from "lucide-react";
+import { Plus, ZoomIn, ZoomOut } from "lucide-react";
 import { FamilyNodeSpouseCard } from "./family-node-spouse-card";
-import React from "react";
 
 function Node({ node, isRoot }: { node: TreeNode; isRoot: boolean }) {
   const hasChildren = node.children && node.children.length > 0;
@@ -55,6 +55,10 @@ function Node({ node, isRoot }: { node: TreeNode; isRoot: boolean }) {
 export function FamilyTreeView() {
   const familyTree = useFamilyTreeStore((state) => state.familyTree);
   const roots = buildHierarchy(familyTree);
+  const [zoom, setZoom] = useState(1);
+
+  const handleZoomIn = () => setZoom((prev) => Math.min(prev + 0.1, 2));
+  const handleZoomOut = () => setZoom((prev) => Math.max(prev - 0.1, 0.3));
 
   if (roots.length === 0) {
     return (
@@ -65,14 +69,27 @@ export function FamilyTreeView() {
   }
 
   return (
-    <ScrollArea className="h-full w-full">
-      <div className="p-8 flex justify-center">
-        <div className="flex flex-wrap gap-8 justify-center items-start">
-          {roots.map((root) => (
-            <Node key={root.id} node={root} isRoot={true} />
-          ))}
-        </div>
+    <div className="relative h-full w-full">
+      <div className="absolute top-4 right-4 z-10 flex gap-2">
+        <Button size="icon" onClick={handleZoomOut}>
+          <ZoomOut />
+        </Button>
+        <Button size="icon" onClick={handleZoomIn}>
+          <ZoomIn />
+        </Button>
       </div>
-    </ScrollArea>
+      <ScrollArea className="h-full w-full">
+        <div 
+          className="p-8 flex justify-center transition-transform duration-300 origin-top-left"
+          style={{ transform: `scale(${zoom})` }}
+        >
+          <div className="flex flex-wrap gap-8 justify-center items-start">
+            {roots.map((root) => (
+              <Node key={root.id} node={root} isRoot={true} />
+            ))}
+          </div>
+        </div>
+      </ScrollArea>
+    </div>
   );
 }

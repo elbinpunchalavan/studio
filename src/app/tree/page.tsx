@@ -26,7 +26,7 @@ export default function TreePage() {
   return (
     <div className="flex flex-col h-screen bg-background">
       <Header />
-      <main className="flex-1 overflow-auto p-4 md:p-8">
+      <main className="flex-1 overflow-hidden p-4 md:p-8">
         <FamilyTreeView />
       </main>
       <MemberEditorSheet />
