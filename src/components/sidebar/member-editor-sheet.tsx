@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Pencil, Trash2, User, Bot, Loader } from "lucide-react";
+import { Pencil, Trash2, User, Bot, Loader, PlusCircle, Heart } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { suggestFamilyMemberInformation } from "@/ai/flows/suggest-family-member-information";
 import { useState } from "react";
@@ -37,7 +37,7 @@ const formSchema = z.object({
 });
 
 function DetailsView({ person }: { person: Person }) {
-  const { openEditMember, deletePerson } = useFamilyTreeStore();
+  const { openEditMember, deletePerson, openAddMember } = useFamilyTreeStore();
 
   return (
     <div className="space-y-4">
@@ -55,20 +55,29 @@ function DetailsView({ person }: { person: Person }) {
           </p>
         </div>
       )}
-      <SheetFooter className="pt-4 !flex-row !justify-end">
-        <Button variant="outline" onClick={() => openEditMember(person.id)}>
-          <Pencil className="mr-2 h-4 w-4" /> Edit
-        </Button>
-        <Button variant="destructive" onClick={() => deletePerson(person.id)}>
-          <Trash2 className="mr-2 h-4 w-4" /> Delete
-        </Button>
-      </SheetFooter>
+      <div className="pt-4 space-y-2">
+        <h4 className="font-medium">Actions</h4>
+        <div className="flex flex-wrap gap-2">
+           <Button variant="outline" onClick={() => openAddMember(person.id, false)}>
+            <PlusCircle className="mr-2 h-4 w-4" /> Add Child
+          </Button>
+           <Button variant="outline" onClick={() => openAddMember(person.id, true)}>
+            <Heart className="mr-2 h-4 w-4" /> Add Spouse
+          </Button>
+          <Button variant="outline" onClick={() => openEditMember(person.id)}>
+            <Pencil className="mr-2 h-4 w-4" /> Edit
+          </Button>
+          <Button variant="destructive" onClick={() => deletePerson(person.id)}>
+            <Trash2 className="mr-2 h-4 w-4" /> Delete
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
 
 function MemberForm() {
-  const { sheetMode, selectedMemberId, familyTree, addPerson, updatePerson, setSheetOpen } = useFamilyTreeStore();
+  const { sheetMode, selectedMemberId, familyTree, addPerson, updatePerson, setSheetOpen, addingSpouse } = useFamilyTreeStore();
   const person = familyTree.people.find(p => p.id === selectedMemberId);
   const { toast } = useToast();
   
@@ -92,7 +101,7 @@ function MemberForm() {
     if (isEdit) {
       updatePerson({ ...person, ...values });
     } else {
-      addPerson(values, selectedMemberId ?? undefined);
+      addPerson(values, selectedMemberId ?? undefined, addingSpouse);
     }
   };
   
@@ -186,12 +195,12 @@ function MemberForm() {
 }
 
 export function MemberEditorSheet() {
-  const { sheetOpen, setSheetOpen, sheetMode, selectedMemberId, familyTree } = useFamilyTreeStore();
+  const { sheetOpen, setSheetOpen, sheetMode, selectedMemberId, familyTree, addingSpouse } = useFamilyTreeStore();
   const person = familyTree.people.find((p) => p.id === selectedMemberId);
 
   const title =
     sheetMode === "add"
-      ? "Add Family Member"
+      ? addingSpouse ? "Add Spouse" : "Add Child"
       : sheetMode === "edit"
       ? "Edit Family Member"
       : person?.name || "Member Details";

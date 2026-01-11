@@ -13,6 +13,7 @@ interface FamilyTreeState {
   sheetOpen: boolean;
   sheetMode: SheetMode;
   selectedMemberId: string | null;
+  addingSpouse: boolean;
   initializeStore: (initialData: FamilyTreeData) => void;
   setSheetOpen: (open: boolean) => void;
   viewMember: (memberId: string) => void;
@@ -30,6 +31,7 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   sheetOpen: false,
   sheetMode: "view",
   selectedMemberId: null,
+  addingSpouse: false,
 
   initializeStore: (initialData) => {
     set({ familyTree: initialData, isStoreInitialized: true });
@@ -37,7 +39,7 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
 
   setSheetOpen: (open) => {
     if (!open) {
-      set({ sheetOpen: false, selectedMemberId: null });
+      set({ sheetOpen: false, selectedMemberId: null, addingSpouse: false });
     } else {
       set({ sheetOpen: true });
     }
@@ -48,14 +50,16 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
       selectedMemberId: memberId,
       sheetMode: "view",
       sheetOpen: true,
+      addingSpouse: false,
     });
   },
   
-  openAddMember: (parentId) => {
+  openAddMember: (relatedToId, isSpouse = false) => {
     set({
-      selectedMemberId: parentId || null,
+      selectedMemberId: relatedToId || null,
       sheetMode: "add",
       sheetOpen: true,
+      addingSpouse: isSpouse,
     });
   },
 
@@ -64,10 +68,11 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
       selectedMemberId: memberId,
       sheetMode: "edit",
       sheetOpen: true,
+      addingSpouse: false,
     });
   },
 
-  addPerson: (personData, relatedToId) => {
+  addPerson: (personData, relatedToId, isSpouse = false) => {
     const newPerson: Person = { ...personData, id: uuidv4() };
     const currentTree = get().familyTree;
 
@@ -75,20 +80,23 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
     let newRelationships = [...currentTree.relationships];
 
     if (relatedToId) {
-        const parent = currentTree.people.find(p => p.id === relatedToId);
-        if (parent) {
-            // Find spouse of the parent to add them as another parent
-            const spouseRel = newRelationships.find(r => r.type === 'spouse' && (r.p1 === relatedToId || r.p2 === relatedToId));
-            const spouseId = spouseRel ? (spouseRel.p1 === relatedToId ? spouseRel.p2 : spouseRel.p1) : null;
-            
-            newRelationships.push({ p1: relatedToId, p2: newPerson.id, type: 'parent' });
-            if (spouseId) {
-                newRelationships.push({ p1: spouseId, p2: newPerson.id, type: 'parent' });
-            }
+      if(isSpouse) {
+        newRelationships.push({ p1: relatedToId, p2: newPerson.id, type: 'spouse' });
+      } else {
+        // Adding a child
+        const parent1Id = relatedToId;
+        newRelationships.push({ p1: parent1Id, p2: newPerson.id, type: 'parent' });
+        
+        // Find spouse of the parent to add them as the other parent
+        const spouseRel = currentTree.relationships.find(r => r.type === 'spouse' && (r.p1 === parent1Id || r.p2 === parent1Id));
+        if (spouseRel) {
+          const parent2Id = spouseRel.p1 === parent1Id ? spouseRel.p2 : spouseRel.p1;
+          newRelationships.push({ p1: parent2Id, p2: newPerson.id, type: 'parent' });
         }
+      }
     }
 
-    set({ familyTree: { people: newPeople, relationships: newRelationships }, sheetOpen: false });
+    set({ familyTree: { people: newPeople, relationships: newRelationships }, sheetOpen: false, addingSpouse: false });
   },
 
   updatePerson: (updatedPerson) => {
