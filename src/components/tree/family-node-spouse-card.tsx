@@ -1,7 +1,6 @@
 "use client";
 
 import type { Person } from "@/lib/types";
-import { FamilyNodeCard } from "./family-node-card";
 import { Heart } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
@@ -25,7 +24,8 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
   const { viewMember } = useFamilyTreeStore();
 
   if (spouses.length === 0) {
-    return <FamilyNodeCard person={person} />;
+    // This case should ideally not be hit if logic is correct in FamilyTreeView
+    return null;
   }
 
   const spouse = spouses[0]; // Assuming one spouse for this combined card for now
@@ -34,13 +34,13 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
     e.stopPropagation();
     viewMember(personId);
   };
-
-  const birthYear1 = person.birthDate ? new Date(person.birthDate).getFullYear() : "";
-  const birthYear2 = spouse.birthDate ? new Date(spouse.birthDate).getFullYear() : "";
   
   // Ensure person1 is always male if possible for consistent ordering
   const person1 = person.gender === 'male' || (person.gender !== 'female' && spouse.gender === 'female') ? person : spouse;
   const person2 = person1.id === person.id ? spouse : person;
+  
+  const birthYear1 = person1.birthDate ? new Date(person1.birthDate).getFullYear() : "";
+  const birthYear2 = person2.birthDate ? new Date(person2.birthDate).getFullYear() : "";
 
   const person1BannerColor = person1.gender === 'male' ? 'bg-blue-400' : person1.gender === 'female' ? 'bg-pink-400' : 'bg-gray-400';
   const person2BannerColor = person2.gender === 'male' ? 'bg-blue-400' : person2.gender === 'female' ? 'bg-pink-400' : 'bg-gray-400';
@@ -48,7 +48,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
   return (
     <div
       className={cn(
-        "w-72 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-8 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
+        "w-72 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-4 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
       )}
     >
       <div className="absolute top-0 left-0 right-0 h-1 flex">
@@ -67,7 +67,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
           </Avatar>
           <div className="text-center mt-2">
             <p className="font-bold text-xs text-foreground truncate w-24">{person1.name}</p>
-            <p className="text-xs text-muted-foreground">{person1.birthDate ? new Date(person1.birthDate).getFullYear() : ""}</p>
+            <p className="text-xs text-muted-foreground">{birthYear1}</p>
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
           </Avatar>
            <div className="text-center mt-2">
             <p className="font-bold text-xs text-foreground truncate w-24">{person2.name}</p>
-            <p className="text-xs text-muted-foreground">{person2.birthDate ? new Date(person2.birthDate).getFullYear() : ""}</p>
+            <p className="text-xs text-muted-foreground">{birthYear2}</p>
           </div>
         </div>
       </div>

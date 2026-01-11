@@ -42,7 +42,7 @@ export function FamilyNodeCard({
   return (
     <div
       className={cn(
-        "w-36 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-8 pb-3 cursor-pointer group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
+        "w-36 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-4 pb-3 cursor-pointer group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
       )}
       onClick={handleCardClick}
     >
