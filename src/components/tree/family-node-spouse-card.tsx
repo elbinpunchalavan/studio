@@ -2,6 +2,7 @@
 
 import type { Person } from "@/lib/types";
 import { FamilyNodeCard } from "./family-node-card";
+import { Heart } from "lucide-react";
 
 interface FamilyNodeSpouseCardProps {
   person: Person;
@@ -13,9 +14,9 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
   const spouseGender = 'female';
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-4">
       <FamilyNodeCard person={person} gender={mainPersonGender} />
-      <div className="text-2xl font-light text-muted-foreground">&</div>
+      <Heart className="text-pink-400" />
       {spouses.map((spouse) => (
         <FamilyNodeCard key={spouse.id} person={spouse} gender={spouseGender} />
       ))}
