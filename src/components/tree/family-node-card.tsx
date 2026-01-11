@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
 import type { Person } from "@/lib/types";
-import { Users, Eye, Heart } from "lucide-react";
+import { Eye } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Tooltip,
@@ -15,14 +15,12 @@ import {
 
 interface FamilyNodeCardProps {
   person: Person;
-  spouses: Person[];
-  isSpouseNode?: boolean;
+  gender?: "male" | "female";
 }
 
-export function FamilyNodeCard({ person, spouses, isSpouseNode = false }: FamilyNodeCardProps) {
-  const { viewMember, openAddMember } = useFamilyTreeStore((state) => ({
+export function FamilyNodeCard({ person, gender = "male" }: FamilyNodeCardProps) {
+  const { viewMember } = useFamilyTreeStore((state) => ({
     viewMember: state.viewMember,
-    openAddMember: state.openAddMember,
   }));
 
   const handleCardClick = (e: React.MouseEvent) => {
@@ -30,93 +28,60 @@ export function FamilyNodeCard({ person, spouses, isSpouseNode = false }: Family
     viewMember(person.id);
   };
 
-  const handleAddChildClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    openAddMember(person.id);
+  const getInitials = (name: string) => {
+    if (!name) return "";
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase();
   };
   
-  const getInitials = (name: string) => {
-    if (!name) return '';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  }
-
-  const mainPersonContent = (
-    <div className="flex items-center gap-4">
-      <Avatar>
-        <AvatarImage src={person.avatarUrl} alt={person.name} />
-        <AvatarFallback>{getInitials(person.name)}</AvatarFallback>
-      </Avatar>
-      <div>
-        <p className="font-semibold text-base">{person.name}</p>
-        <p className="text-sm text-muted-foreground">
-          {person.birthDate} {person.birthDate && person.deathDate && ' - '} {person.deathDate}
-        </p>
-      </div>
-    </div>
-  );
+  const borderColorClass = gender === 'male' ? 'border-blue-300' : 'border-pink-300';
+  const bgColorClass = gender === 'male' ? 'bg-blue-50' : 'bg-pink-50';
 
   return (
-    <Card className="flex-grow shadow-md w-full">
-      <CardContent className="p-3 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          {!isSpouseNode && spouses.length > 0 && <Heart className="h-4 w-4 text-destructive" />}
-          {mainPersonContent}
-          {spouses.map((spouse) => (
-            <div key={spouse.id} className="flex items-center gap-2 pl-4">
-                <Avatar>
-                <AvatarImage src={spouse.avatarUrl} alt={spouse.name} />
-                <AvatarFallback>{getInitials(spouse.name)}</AvatarFallback>
-              </Avatar>
-              <div>
-                <p className="font-semibold text-base">{spouse.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                  {spouse.birthDate} {spouse.birthDate && spouse.deathDate && ' - '} {spouse.deathDate}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <TooltipProvider>
-          <div className="flex items-center gap-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleCardClick}
-                    className="rounded-full"
-                  >
-                    <Eye className="h-5 w-5" />
-                    <span className="sr-only">View Details</span>
-                  </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>View Details</p>
-              </TooltipContent>
-            </Tooltip>
-
-            {!isSpouseNode && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleAddChildClick}
-                  className="rounded-full"
-                >
-                  <Users className="h-5 w-5 text-accent" />
-                  <span className="sr-only">Add child</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Add Child</p>
-              </TooltipContent>
-            </Tooltip>
-            )}
-          </div>
-        </TooltipProvider>
+    <Card
+      className={`w-40 h-24 shadow-md rounded-lg relative overflow-hidden border-t-4 ${borderColorClass} ${bgColorClass}`}
+      onClick={handleCardClick}
+    >
+      <CardContent className="p-2 text-center flex flex-col items-center justify-center h-full">
+        <Avatar className="h-8 w-8 mb-1">
+          <AvatarImage src={person.avatarUrl} alt={person.name} />
+          <AvatarFallback>{getInitials(person.name)}</AvatarFallback>
+        </Avatar>
+        <p className="font-semibold text-sm leading-tight truncate w-full">
+          {person.name}
+        </p>
+        <p className="text-xs text-muted-foreground truncate w-full">
+          {person.birthDate}
+          {person.birthDate && person.deathDate && " - "}
+          {person.deathDate}
+        </p>
       </CardContent>
+      <TooltipProvider>
+        <div className="absolute top-1 right-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  viewMember(person.id);
+                }}
+                className="rounded-full h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <Eye className="h-4 w-4" />
+                <span className="sr-only">View Details</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>View Details</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </TooltipProvider>
     </Card>
   );
 }

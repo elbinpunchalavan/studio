@@ -3,47 +3,83 @@
 import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
 import { buildHierarchy } from "@/lib/family-tree-processor";
 import type { TreeNode } from "@/lib/types";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { FamilyNodeCard } from "./family-node-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { GripVertical } from "lucide-react";
+import { Button } from "../ui/button";
+import { Plus } from "lucide-react";
+import { FamilyNodeSpouseCard } from "./family-node-spouse-card";
+import React from "react";
 
-function Node({ node }: { node: TreeNode }) {
-  const hasChildren = node.children && node.children.length > 0;
-
+function AddChildCard({ parentId }: { parentId: string }) {
+  const { openAddMember } = useFamilyTreeStore();
   return (
-    <AccordionItem value={node.id} className="border-b-0">
-      <div className="flex items-center w-full gap-4">
-        <AccordionTrigger
-            className="hover:no-underline py-2 rounded-lg hover:bg-primary/20 [&[data-state=open]]:bg-primary/20 flex-grow"
-            showChevron={hasChildren}
-          >
-            <div className="flex items-center gap-2 w-full">
-              <GripVertical className="text-muted-foreground h-5 w-5" aria-hidden="true"/>
-              <FamilyNodeCard person={node} spouses={node.spouses} />
-            </div>
-        </AccordionTrigger>
+    <div className="flex items-center justify-center">
+      <div className="relative">
+        <Button
+          variant="outline"
+          className="w-40 h-24 flex-col gap-2 rounded-lg border-dashed bg-card hover:bg-primary/10"
+          onClick={() => openAddMember(parentId)}
+        >
+          <Plus className="h-6 w-6 text-muted-foreground" />
+          <span className="text-muted-foreground">Add Child</span>
+        </Button>
       </div>
-
-      {hasChildren && (
-        <AccordionContent className="pl-6 border-l-2 border-primary/50 ml-6">
-          <div className="pt-2">
-            <Accordion type="multiple" className="w-full flex flex-col gap-2">
-              {node.children.map((child) => (
-                <Node key={child.id} node={child} />
-              ))}
-            </Accordion>
-          </div>
-        </AccordionContent>
-      )}
-    </AccordionItem>
+    </div>
   );
 }
+
+function Node({ node, isRoot }: { node: TreeNode; isRoot: boolean }) {
+  const hasChildren = node.children && node.children.length > 0;
+  const hasSpouses = node.spouses && node.spouses.length > 0;
+
+  return (
+    <div className="relative flex flex-col items-center">
+      {/* Node Card */}
+      <div className="flex items-center">
+        {hasSpouses ? (
+          <FamilyNodeSpouseCard person={node} spouses={node.spouses} />
+        ) : (
+          <FamilyNodeCard person={node} />
+        )}
+      </div>
+
+      {/* Children */}
+      {hasChildren && (
+        <div className="flex justify-center relative pt-8">
+          {/* Vertical line from parent */}
+          <div className="absolute top-0 left-1/2 w-0.5 h-8 bg-gray-300"></div>
+
+          {node.children.map((child, index) => (
+            <div key={child.id} className="flex flex-col items-center px-4">
+               {/* Horizontal line */}
+              <div className="absolute top-8 h-0.5 bg-gray-300" style={{
+                left: index === 0 ? '50%' : `calc(50% - (100% * ${index}))`,
+                right: index === node.children.length - 1 ? '50%' : `calc(50% - (100% * (${node.children.length - 1 - index})))`,
+              }}></div>
+              <Node node={child} isRoot={false} />
+            </div>
+          ))}
+          {/* Add child card */}
+           <div className="flex flex-col items-center px-4">
+              <div className="absolute top-8 h-0.5 bg-gray-300" style={{
+                left: node.children.length === 0 ? '50%' : `calc(50% - (100% * ${node.children.length}))`,
+                right: '50%',
+              }}></div>
+              <AddChildCard parentId={node.id} />
+            </div>
+        </div>
+      )}
+       {!hasChildren && (
+         <div className="flex justify-center relative pt-8">
+            <div className="absolute top-0 left-1/2 w-0.5 h-8 bg-gray-300"></div>
+            <AddChildCard parentId={node.id} />
+         </div>
+       )}
+    </div>
+  );
+}
+
+
 
 export function FamilyTreeView() {
   const familyTree = useFamilyTreeStore((state) => state.familyTree);
@@ -58,12 +94,14 @@ export function FamilyTreeView() {
   }
 
   return (
-    <ScrollArea className="h-full">
-      <Accordion type="multiple" className="w-full flex flex-col gap-2">
-        {roots.map((root) => (
-          <Node key={root.id} node={root} />
-        ))}
-      </Accordion>
+    <ScrollArea className="h-full w-full">
+      <div className="p-8 flex justify-center">
+        <div className="flex flex-wrap gap-8 justify-center">
+          {roots.map((root) => (
+            <Node key={root.id} node={root} isRoot={true} />
+          ))}
+        </div>
+      </div>
     </ScrollArea>
   );
 }
