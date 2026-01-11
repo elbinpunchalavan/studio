@@ -48,7 +48,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
   return (
     <div
       className={cn(
-        "w-64 h-36 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-center pt-6 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
+        "w-72 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-center pt-6 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
       )}
     >
       <div className="absolute top-0 left-0 right-0 h-1 flex">
