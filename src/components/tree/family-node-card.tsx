@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
 import type { Person } from "@/lib/types";
 import { Eye } from "lucide-react";
