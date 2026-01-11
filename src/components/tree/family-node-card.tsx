@@ -56,11 +56,11 @@ export function FamilyNodeCard({
   return (
     <div
       className={cn(
-        "w-36 rounded-lg bg-card shadow-lg relative flex flex-col items-center pt-8 pb-3 cursor-pointer group transition-all hover:shadow-xl hover:-translate-y-0.5 overflow-hidden"
+        "w-36 rounded-lg bg-card shadow-lg relative flex flex-col items-center pt-6 pb-3 cursor-pointer group transition-all hover:shadow-xl hover:-translate-y-0.5 overflow-hidden"
       )}
       onClick={handleCardClick}
     >
-      <div className={cn("absolute top-0 left-0 right-0 h-2", bannerColorClass)}></div>
+      <div className={cn("absolute top-0 left-0 right-0 h-1.5", bannerColorClass)}></div>
       <div className="absolute top-1 right-1">
         <TooltipProvider>
           <Tooltip>
