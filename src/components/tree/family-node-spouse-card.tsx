@@ -14,7 +14,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
   const spouseGender = 'female';
 
   return (
-    <div className="flex items-center gap-2 bg-card p-2 rounded-xl shadow-sm border">
+    <div className="flex items-center gap-2">
       <FamilyNodeCard person={person} gender={mainPersonGender} />
       {spouses.length > 0 && (
         <>
