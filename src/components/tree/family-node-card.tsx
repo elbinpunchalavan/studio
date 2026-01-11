@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
 import type { Person } from "@/lib/types";
-import { Plus, Repeat } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Tooltip,
@@ -46,49 +46,35 @@ export function FamilyNodeCard({
   const bannerColorClass =
     gender === "male"
       ? "bg-blue-400"
-      : "bg-red-400";
+      : "bg-pink-400";
   
   const plusButtonColorClass =
     gender === "male"
       ? "bg-blue-100 hover:bg-blue-200 text-blue-800"
-      : "bg-red-100 hover:bg-red-200 text-red-800";
+      : "bg-pink-100 hover:bg-pink-200 text-pink-800";
 
   return (
     <div
       className={cn(
-        "w-36 rounded-lg bg-card shadow-lg relative flex flex-col items-center pt-6 pb-3 cursor-pointer group transition-all hover:shadow-xl hover:-translate-y-0.5 overflow-hidden"
+        "w-40 rounded-xl bg-card shadow-md relative flex flex-col items-center pt-8 pb-4 cursor-pointer group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-gray-200/50"
       )}
       onClick={handleCardClick}
     >
       <div className={cn("absolute top-0 left-0 right-0 h-1.5", bannerColorClass)}></div>
-      <div className="absolute top-1 right-1">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full opacity-50 group-hover:opacity-100">
-                <Repeat className="h-3 w-3 text-green-600"/>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Details available</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
-
-      <Avatar className="h-20 w-20 border-2 border-white shadow-sm">
+      
+      <Avatar className="h-24 w-24 border-4 border-white shadow-lg">
         <AvatarImage src={person.avatarUrl} alt={person.name} />
-        <AvatarFallback className="text-2xl">
+        <AvatarFallback className="text-3xl bg-gray-100">
           {getInitials(person.name)}
         </AvatarFallback>
       </Avatar>
 
-      <div className="text-center mt-3">
-        <p className="font-bold text-sm text-foreground truncate w-32">{person.name}</p>
-        <p className="text-xs text-muted-foreground">{birthYear}</p>
+      <div className="text-center mt-4">
+        <p className="font-bold text-base text-foreground truncate w-36">{person.name}</p>
+        <p className="text-sm text-muted-foreground">{birthYear}</p>
       </div>
 
-      <div className="absolute -bottom-4">
+      <div className="absolute bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -96,7 +82,7 @@ export function FamilyNodeCard({
                 variant="ghost"
                 size="icon"
                 className={cn(
-                  "rounded-full h-8 w-8 shadow-md border border-slate-200",
+                  "rounded-full h-10 w-10 shadow-lg border border-slate-200 -translate-y-1/2",
                   plusButtonColorClass
                 )}
                 onClick={(e) => {
@@ -104,7 +90,7 @@ export function FamilyNodeCard({
                   openAddMember(person.id);
                 }}
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-5 w-5" />
                 <span className="sr-only">Add Relative</span>
               </Button>
             </TooltipTrigger>

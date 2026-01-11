@@ -15,7 +15,7 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
   const spouseGender = 'female';
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-6">
       <FamilyNodeCard person={person} gender={mainPersonGender} />
       {spouses.map((spouse) => (
         <FamilyNodeCard key={spouse.id} person={spouse} gender={spouseGender} />
