@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import Image from 'next/image';
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function HomePage() {
+  const heroImage = PlaceHolderImages.find(img => img.id === 'hero-banner');
+
   return (
     <div className="flex flex-col min-h-screen">
       <header className="flex items-center justify-between p-4 border-b bg-card">
@@ -55,6 +59,25 @@ export default function HomePage() {
           </Button>
         </nav>
       </header>
+      
+      {heroImage && (
+        <section className="relative w-full h-64 md:h-96">
+          <Image
+            src={heroImage.imageUrl}
+            alt={heroImage.description}
+            data-ai-hint={heroImage.imageHint}
+            fill
+            style={{ objectFit: 'cover' }}
+            priority
+          />
+          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+            <div className="text-center text-white p-4">
+              <h2 className="text-4xl md:text-6xl font-bold">Trace Your Ancestry</h2>
+              <p className="mt-2 md:mt-4 text-lg md:text-xl">Build your family legacy, one branch at a time.</p>
+            </div>
+          </div>
+        </section>
+      )}
 
       <main className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-background">
         <section className="max-w-3xl">
