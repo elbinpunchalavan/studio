@@ -12,13 +12,16 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+
 
 interface FamilyNodeCardProps {
   person: Person;
   gender?: "male" | "female";
+  isSpouseNode?: boolean;
 }
 
-export function FamilyNodeCard({ person, gender = "male" }: FamilyNodeCardProps) {
+export function FamilyNodeCard({ person, gender = "male", isSpouseNode = false }: FamilyNodeCardProps) {
   const { viewMember } = useFamilyTreeStore((state) => ({
     viewMember: state.viewMember,
   }));
@@ -40,11 +43,18 @@ export function FamilyNodeCard({ person, gender = "male" }: FamilyNodeCardProps)
   const borderColorClass = gender === 'male' ? 'border-blue-300' : 'border-pink-300';
 
   return (
-    <Card
-      className={`w-48 h-28 bg-card shadow-lg rounded-xl relative group transition-all hover:shadow-2xl hover:-translate-y-1 border-t-4 ${borderColorClass}`}
+    <div
+      className={cn(
+        "w-48 h-28 bg-card relative group transition-all hover:shadow-2xl hover:-translate-y-1 border-t-4",
+        borderColorClass,
+        {
+          "rounded-xl shadow-lg": !isSpouseNode,
+          "rounded-none shadow-none": isSpouseNode,
+        }
+      )}
       onClick={handleCardClick}
     >
-      <CardContent className="p-3 flex items-center gap-3 h-full">
+      <div className="p-3 flex items-center gap-3 h-full">
         <Avatar className="h-16 w-16">
           <AvatarImage src={person.avatarUrl} alt={person.name} />
           <AvatarFallback className="text-xl">{getInitials(person.name)}</AvatarFallback>
@@ -59,7 +69,7 @@ export function FamilyNodeCard({ person, gender = "male" }: FamilyNodeCardProps)
             {person.deathDate}
             </p>
         </div>
-      </CardContent>
+      </div>
       <TooltipProvider>
         <div className="absolute top-2 right-2">
           <Tooltip>
@@ -83,6 +93,6 @@ export function FamilyNodeCard({ person, gender = "male" }: FamilyNodeCardProps)
           </Tooltip>
         </div>
       </TooltipProvider>
-    </Card>
+    </div>
   );
 }
