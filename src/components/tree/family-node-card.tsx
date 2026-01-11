@@ -56,22 +56,22 @@ export function FamilyNodeCard({
   return (
     <div
       className={cn(
-        "w-40 rounded-xl bg-card shadow-md relative flex flex-col items-center pt-8 pb-4 cursor-pointer group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-gray-200/50"
+        "w-36 rounded-xl bg-card shadow-md relative flex flex-col items-center pt-6 pb-3 cursor-pointer group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
       )}
       onClick={handleCardClick}
     >
-      <div className={cn("absolute top-0 left-0 right-0 h-1.5", bannerColorClass)}></div>
+      <div className={cn("absolute top-0 left-0 right-0 h-1", bannerColorClass)}></div>
       
-      <Avatar className="h-24 w-24 border-4 border-white shadow-lg">
+      <Avatar className="h-16 w-16 border-2 border-white shadow-lg">
         <AvatarImage src={person.avatarUrl} alt={person.name} />
-        <AvatarFallback className="text-3xl bg-gray-100">
+        <AvatarFallback className="text-xl bg-gray-100">
           {getInitials(person.name)}
         </AvatarFallback>
       </Avatar>
 
-      <div className="text-center mt-4">
-        <p className="font-bold text-base text-foreground truncate w-36">{person.name}</p>
-        <p className="text-sm text-muted-foreground">{birthYear}</p>
+      <div className="text-center mt-2">
+        <p className="font-bold text-sm text-foreground truncate w-32">{person.name}</p>
+        <p className="text-xs text-muted-foreground">{birthYear}</p>
       </div>
 
       <div className="absolute bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
@@ -82,7 +82,7 @@ export function FamilyNodeCard({
                 variant="ghost"
                 size="icon"
                 className={cn(
-                  "rounded-full h-10 w-10 shadow-lg border border-slate-200 -translate-y-1/2",
+                  "rounded-full h-8 w-8 shadow-lg border border-slate-200 -translate-y-1/2",
                   plusButtonColorClass
                 )}
                 onClick={(e) => {
@@ -90,7 +90,7 @@ export function FamilyNodeCard({
                   openAddMember(person.id);
                 }}
               >
-                <Plus className="h-5 w-5" />
+                <Plus className="h-4 w-4" />
                 <span className="sr-only">Add Relative</span>
               </Button>
             </TooltipTrigger>
