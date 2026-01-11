@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
 import type { Person } from "@/lib/types";
-import { Eye } from "lucide-react";
+import { Plus, User, Repeat } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Tooltip,
@@ -13,16 +13,18 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-
 interface FamilyNodeCardProps {
   person: Person;
   gender?: "male" | "female";
-  isSpouseNode?: boolean;
 }
 
-export function FamilyNodeCard({ person, gender = "male", isSpouseNode = false }: FamilyNodeCardProps) {
-  const { viewMember } = useFamilyTreeStore((state) => ({
+export function FamilyNodeCard({
+  person,
+  gender = "male",
+}: FamilyNodeCardProps) {
+  const { viewMember, openAddMember } = useFamilyTreeStore((state) => ({
     viewMember: state.viewMember,
+    openAddMember: state.openAddMember,
   }));
 
   const handleCardClick = (e: React.MouseEvent) => {
@@ -38,60 +40,80 @@ export function FamilyNodeCard({ person, gender = "male", isSpouseNode = false }
       .join("")
       .toUpperCase();
   };
+
+  const birthYear = person.birthDate ? new Date(person.birthDate).getFullYear() : "";
+
+  const borderColorClass =
+    gender === "male"
+      ? "border-blue-400 bg-blue-50/50"
+      : "border-red-400 bg-red-50/50";
   
-  const borderColorClass = gender === 'male' ? 'border-blue-300' : 'border-pink-300';
+  const plusButtonColorClass =
+    gender === "male"
+      ? "bg-blue-100 hover:bg-blue-200"
+      : "bg-red-100 hover:bg-red-200";
 
   return (
     <div
       className={cn(
-        "w-48 h-28 bg-card relative group transition-all hover:shadow-2xl hover:-translate-y-1 border-t-4",
-        borderColorClass,
-        {
-          "rounded-xl shadow-lg": !isSpouseNode,
-          "rounded-none shadow-none": isSpouseNode,
-        }
+        "w-36 h-48 rounded-lg border-2 shadow-lg relative flex flex-col items-center p-3 cursor-pointer group transition-all hover:shadow-xl hover:-translate-y-0.5",
+        borderColorClass
       )}
       onClick={handleCardClick}
     >
-      <div className="p-3 flex items-center gap-3 h-full">
-        <Avatar className="h-16 w-16">
-          <AvatarImage src={person.avatarUrl} alt={person.name} />
-          <AvatarFallback className="text-xl">{getInitials(person.name)}</AvatarFallback>
-        </Avatar>
-        <div className="flex-1 text-left overflow-hidden">
-            <p className="font-bold text-base leading-tight truncate text-foreground">
-            {person.name}
-            </p>
-            <p className="text-xs text-muted-foreground truncate w-full">
-            {person.birthDate}
-            {person.birthDate && person.deathDate && " - "}
-            {person.deathDate}
-            </p>
-        </div>
+      <div className="absolute top-1 right-1">
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full opacity-50 group-hover:opacity-100">
+                <Repeat className="h-3 w-3 text-green-600"/>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Details available</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
-      <TooltipProvider>
-        <div className="absolute top-2 right-2">
+
+      <Avatar className="h-20 w-20 mt-2 border-2 border-white">
+        <AvatarImage src={person.avatarUrl} alt={person.name} />
+        <AvatarFallback className="text-2xl">
+          {getInitials(person.name)}
+        </AvatarFallback>
+      </Avatar>
+
+      <div className="text-center mt-3">
+        <p className="font-bold text-sm text-foreground truncate w-32">{person.name}</p>
+        <p className="text-xs text-muted-foreground">{birthYear}</p>
+      </div>
+
+      <div className="absolute -bottom-4">
+        <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
+                className={cn(
+                  "rounded-full h-8 w-8 shadow-md border border-slate-200",
+                  plusButtonColorClass
+                )}
                 onClick={(e) => {
                   e.stopPropagation();
-                  viewMember(person.id);
+                  openAddMember(person.id);
                 }}
-                className="rounded-full h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
               >
-                <Eye className="h-4 w-4" />
-                <span className="sr-only">View Details</span>
+                <Plus className="h-4 w-4" />
+                <span className="sr-only">Add Relative</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>View Details</p>
+              <p>Add Relative</p>
             </TooltipContent>
           </Tooltip>
-        </div>
-      </TooltipProvider>
+        </TooltipProvider>
+      </div>
     </div>
   );
 }

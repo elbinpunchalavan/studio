@@ -15,14 +15,10 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
   const spouseGender = 'female';
 
   return (
-    <div className="flex bg-card shadow-md rounded-lg overflow-hidden">
-      <div className="flex-1">
-        <FamilyNodeCard person={person} gender={mainPersonGender} isSpouseNode={false} />
-      </div>
+    <div className="flex items-center gap-4">
+      <FamilyNodeCard person={person} gender={mainPersonGender} />
       {spouses.map((spouse) => (
-        <div key={spouse.id} className="flex-1 border-l">
-          <FamilyNodeCard person={spouse} gender={spouseGender} isSpouseNode={true} />
-        </div>
+        <FamilyNodeCard key={spouse.id} person={spouse} gender={spouseGender} />
       ))}
     </div>
   );
