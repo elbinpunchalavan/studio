@@ -4,48 +4,48 @@
 
 @layer base {
   :root {
-    --background: 230 45% 15%; /* Deep Blue from image */
-    --foreground: 210 40% 98%; /* White for text */
-    --card: 230 40% 20%;
+    --background: 240 21% 12%; /* Very dark blue/purple */
+    --foreground: 210 40% 98%; /* White */
+    --card: 240 18% 16%;
     --card-foreground: 210 40% 98%;
-    --popover: 230 45% 15%;
+    --popover: 240 21% 12%;
     --popover-foreground: 210 40% 98%;
-    --primary: 336 84% 54%; /* Vibrant Pink from image */
-    --primary-foreground: 336 84% 98%; /* White for text on primary */
-    --secondary: 230 30% 25%;
+    --primary: 250 100% 67%; /* Vibrant blue/purple */
+    --primary-foreground: 250 100% 98%;
+    --secondary: 240 15% 25%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 230 30% 25%;
-    --muted-foreground: 215.4 16.3% 56.9%;
-    --accent: 180 80% 45%; /* Cyan from image */
-    --accent-foreground: 210 40% 98%; /* Darker for text on accent */
+    --muted: 240 15% 25%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 327 76% 52%; /* Vibrant pink/magenta */
+    --accent-foreground: 327 76% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 230 30% 30%;
-    --input: 230 30% 30%;
-    --ring: 336 84% 54%;
+    --border: 240 15% 28%;
+    --input: 240 15% 28%;
+    --ring: 250 100% 67%;
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 230 45% 15%; /* Deep Blue from image */
-    --foreground: 210 40% 98%; /* White for text */
-    --card: 230 40% 20%;
+    --background: 240 21% 12%; /* Very dark blue/purple */
+    --foreground: 210 40% 98%; /* White */
+    --card: 240 18% 16%;
     --card-foreground: 210 40% 98%;
-    --popover: 230 45% 15%;
+    --popover: 240 21% 12%;
     --popover-foreground: 210 40% 98%;
-    --primary: 336 84% 54%; /* Vibrant Pink from image */
-    --primary-foreground: 336 84% 98%; /* White for text on primary */
-    --secondary: 230 30% 25%;
+    --primary: 250 100% 67%; /* Vibrant blue/purple */
+    --primary-foreground: 250 100% 98%;
+    --secondary: 240 15% 25%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 230 30% 25%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 180 80% 45%; /* Cyan from image */
-    --accent-foreground: 210 40% 98%; /* Darker for text on accent */
+    --muted: 240 15% 25%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 327 76% 52%; /* Vibrant pink/magenta */
+    --accent-foreground: 327 76% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 230 30% 30%;
-    --input: 230 30% 30%;
-    --ring: 336 84% 54%;
+    --border: 240 15% 28%;
+    --input: 240 15% 28%;
+    --ring: 250 100% 67%;
   }
 }
 
