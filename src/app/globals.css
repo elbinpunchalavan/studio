@@ -4,48 +4,48 @@
 
 @layer base {
   :root {
-    --background: 210 25% 96.1%; /* Light Grey: #F0F4F8 */
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 200 67.3% 83.3%; /* Soft Blue: #A0D2EB */
-    --primary-foreground: 200 50% 25%; /* Dark blue for text on primary */
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 134 14.9% 59.4%; /* Muted Green: #84A98C */
-    --accent-foreground: 134 25% 15%; /* Dark green for text on accent */
-    --destructive: 0 84.2% 60.2%;
+    --background: 230 45% 15%; /* Deep Blue from image */
+    --foreground: 210 40% 98%; /* White for text */
+    --card: 230 40% 20%;
+    --card-foreground: 210 40% 98%;
+    --popover: 230 45% 15%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 336 84% 54%; /* Vibrant Pink from image */
+    --primary-foreground: 336 84% 98%; /* White for text on primary */
+    --secondary: 230 30% 25%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 230 30% 25%;
+    --muted-foreground: 215.4 16.3% 56.9%;
+    --accent: 180 80% 45%; /* Cyan from image */
+    --accent-foreground: 210 40% 98%; /* Darker for text on accent */
+    --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 230 30% 30%;
+    --input: 230 30% 30%;
+    --ring: 336 84% 54%;
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
+    --background: 230 45% 15%; /* Deep Blue from image */
+    --foreground: 210 40% 98%; /* White for text */
+    --card: 230 40% 20%;
     --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
+    --popover: 230 45% 15%;
     --popover-foreground: 210 40% 98%;
-    --primary: 200 67.3% 83.3%;
-    --primary-foreground: 200 50% 25%;
-    --secondary: 217.2 32.6% 17.5%;
+    --primary: 336 84% 54%; /* Vibrant Pink from image */
+    --primary-foreground: 336 84% 98%; /* White for text on primary */
+    --secondary: 230 30% 25%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
+    --muted: 230 30% 25%;
     --muted-foreground: 215 20.2% 65.1%;
-    --accent: 134 14.9% 59.4%;
-    --accent-foreground: 134 25% 15%;
+    --accent: 180 80% 45%; /* Cyan from image */
+    --accent-foreground: 210 40% 98%; /* Darker for text on accent */
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --border: 230 30% 30%;
+    --input: 230 30% 30%;
+    --ring: 336 84% 54%;
   }
 }
 
