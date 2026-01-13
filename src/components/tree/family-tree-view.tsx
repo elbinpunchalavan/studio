@@ -5,7 +5,7 @@ import React, { useState, useRef, useCallback, MouseEvent, useEffect } from "rea
 import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
 import type { TreeNode } from "@/lib/types";
 import { FamilyNodeCard } from "./family-node-card";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Button } from "../ui/button";
 import { Pencil, ZoomIn, ZoomOut, Trash2, PlusCircle, Move } from "lucide-react";
 import { FamilyNodeSpouseCard } from "./family-node-spouse-card";
@@ -133,12 +133,12 @@ export function FamilyTreeView() {
   }
 
   const handleMouseDown = (e: MouseEvent) => {
-    if (isDrawingMode || isDraggingMode) return;
-
-    // Only pan if clicking on the background, not on a node.
-    if ((e.target as HTMLElement).closest('[data-container-id="family-tree-container"]')) {
+    // Only pan if not in drawing/dragging mode and clicking on the background
+    if (!isDrawingMode && !isDraggingMode && (e.target as HTMLElement).closest('[data-container-id="family-tree-container"]')) {
       setPanning(true);
       setLastPanPoint({ x: e.clientX, y: e.clientY });
+      e.currentTarget.classList.add('cursor-grabbing');
+      e.currentTarget.classList.remove('cursor-grab');
     }
   };
 
@@ -173,6 +173,10 @@ export function FamilyTreeView() {
     if (panning) {
       setPanning(false);
       setLastPanPoint(null);
+      if(e.currentTarget) {
+         e.currentTarget.classList.remove('cursor-grabbing');
+         e.currentTarget.classList.add('cursor-grab');
+      }
     }
   };
 
@@ -187,7 +191,7 @@ export function FamilyTreeView() {
       const nodeWidth = active.rect.current.initial?.width ?? 0;
       const nodeHeight = active.rect.current.initial?.height ?? 0;
       const columnWidth = 140; // 4 * 35px grid cells
-      const gridY = 80;
+      const gridY = 40;
   
       // The node's new top-left position
       const newX = node.position.x + delta.x;
@@ -241,22 +245,31 @@ export function FamilyTreeView() {
           height: rect2.height / zoom
         };
 
+        const isSpouse = rel.type === 'spouse';
+        
+        let p1, p2, p3, p4;
+        
         const center1 = { x: relRect1.left + relRect1.width / 2, y: relRect1.top + relRect1.height / 2 };
         const center2 = { x: relRect2.left + relRect2.width / 2, y: relRect2.top + relRect2.height / 2 };
         
-        let p1, p2, p3, p4;
-
-        if (rel.type === 'spouse') {
-          // This logic might need refinement for better visuals
-           p1 = { x: center1.x, y: center1.y > center2.y ? relRect1.top : relRect1.bottom };
-           p4 = { x: center2.x, y: center2.y > center1.y ? relRect2.top : relRect2.bottom };
-           const midY = center1.y + (center2.y - center1.y) / 2;
-           p2 = { x: center1.x, y: midY };
-           p3 = { x: center2.x, y: midY };
+        // Determine which node is "above" the other
+        const isEl1Above = relRect1.top < relRect2.top;
+        
+        if (isSpouse) {
+           // For spouses, draw a horizontal-first line between them
+          const startX = center1.x < center2.x ? relRect1.right : relRect1.left;
+          const endX = center2.x > center1.x ? relRect2.left : relRect2.right;
+          
+          p1 = { x: startX, y: center1.y };
+          p4 = { x: endX, y: center2.y };
+          const midX = p1.x + (p4.x - p1.x) / 2;
+          p2 = { x: midX, y: p1.y };
+          p3 = { x: midX, y: p4.y };
         } else {
           // Vertical lines for parent-child
-          p1 = { x: center1.x, y: relRect1.top > relRect2.top ? relRect1.top : relRect1.bottom };
-          p4 = { x: center2.x, y: relRect2.top > relRect1.top ? relRect2.top : relRect2.bottom };
+          p1 = { x: center1.x, y: isEl1Above ? relRect1.bottom : relRect1.top };
+          p4 = { x: center2.x, y: isEl1Above ? relRect2.top : relRect2.bottom };
+          
           const midY = p1.y + (p4.y - p1.y)/2;
           p2 = { x: p1.x, y: midY };
           p3 = { x: p4.x, y: midY };
@@ -357,8 +370,7 @@ export function FamilyTreeView() {
             className={cn(
               "p-8 relative transition-transform duration-300",
               isDraggingMode && "grid-background",
-              !isDrawingMode && !isDraggingMode && "cursor-grab",
-              panning && "cursor-grabbing"
+              !isDrawingMode && !isDraggingMode && "cursor-grab"
             )}
             style={{ transform: `scale(${zoom})`, transformOrigin: '0 0', width: '200vw', height: '200vh' }}
           >
@@ -388,6 +400,7 @@ export function FamilyTreeView() {
               )}
             </svg>
           </div>
+          <ScrollBar orientation="horizontal" />
         </ScrollArea>
       </div>
     </DndContext>
