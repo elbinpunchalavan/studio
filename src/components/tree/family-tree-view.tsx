@@ -47,10 +47,8 @@ function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDraw
         ...style
       }}
     >
-      <div {...listeners} {...attributes} className="relative flex flex-col items-center">
-        <div className="flex items-center">
-            <FamilyNodeCard person={node} isDrawing={isDrawing} isDragging={isDragging} />
-        </div>
+      <div {...listeners} {...attributes}>
+        <FamilyNodeCard person={node} isDrawing={isDrawing} isDragging={isDragging} />
       </div>
     </div>
   );
@@ -258,9 +256,6 @@ export function FamilyTreeView() {
         const center1 = { x: relRect1.left + relRect1.width / 2, y: relRect1.top + relRect1.height / 2 };
         const center2 = { x: relRect2.left + relRect2.width / 2, y: relRect2.top + relRect2.height / 2 };
         
-        // Determine which node is "above" the other
-        const isEl1Above = relRect1.top < relRect2.top;
-        
         if (isSpouse) {
            // For spouses, draw a horizontal-first line between them
           const startX = center1.x < center2.x ? relRect1.right : relRect1.left;
@@ -421,11 +416,5 @@ export function FamilyTreeView() {
     </DndContext>
   );
 }
-
-    
-
-    
-
-
 
     

@@ -2,7 +2,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { FamilyTreeData, Person, Relationship, TreeNode, PendingRelationship } from "@/lib/types";
+import type { FamilyTreeData, Person, Relationship, TreeNode } from "@/lib/types";
 import { v4 as uuidv4 } from "uuid";
 import { buildHierarchy } from "@/lib/family-tree-processor";
 
@@ -22,7 +22,6 @@ interface FamilyTreeState {
   selectedMemberId: string | null;
   addingSpouse: boolean;
   drawingLine: DrawingLine | null;
-  pendingRelationship: PendingRelationship | null;
   setSheetOpen: (open: boolean) => void;
   viewMember: (memberId: string) => void;
   openAddMember: (parentId?: string, isSpouse?: boolean) => void;
@@ -49,7 +48,6 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   selectedMemberId: null,
   addingSpouse: false,
   drawingLine: null,
-  pendingRelationship: null,
 
   setSheetOpen: (open) => {
     if (!open) {
@@ -121,7 +119,7 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
         const p1 = isSpouse ? relatedToId : relatedToId;
         const p2 = newPerson.id;
 
-        const newRel = isSpouse ? { p1, p2, type: relationshipType } : {p1, p2, type: relationshipType};
+        const newRel = { p1, p2, type: relationshipType };
 
         newRelationships = [...newRelationships, newRel];
       }
