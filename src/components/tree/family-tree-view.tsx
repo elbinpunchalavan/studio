@@ -15,7 +15,6 @@ import {
   useSensor,
   useSensors,
   DragEndEvent,
-  DragStartEvent,
   useDraggable,
 } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
@@ -31,7 +30,7 @@ function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDraw
   });
 
   const style = transform ? {
-    transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+    transform: CSS.Translate.toString(transform),
   } : {};
 
   const spouseRel = familyTree.relationships.find(r => r.type === 'spouse' && (r.p1 === node.id || r.p2 === node.id));
@@ -49,15 +48,13 @@ function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDraw
     <div
       ref={setNodeRef}
       style={{
-        ...style,
         position: 'absolute',
         left: node.position?.x || 0,
         top: node.position?.y || 0,
+        ...style
       }}
-      {...listeners}
-      {...attributes}
     >
-      <div className="relative flex flex-col items-center">
+      <div {...listeners} {...attributes} className="relative flex flex-col items-center">
         <div className="flex items-center">
           {node.spouses && node.spouses.length > 0 ? (
             <FamilyNodeSpouseCard person={node} spouses={node.spouses} isDrawing={isDrawing} isDragging={isDragging} />
@@ -116,7 +113,7 @@ export function FamilyTreeView() {
       if (newIsDragging) {
         setIsDrawingMode(false);
       }
-      return newIsDragging;
+      return newIsDrawing;
     });
   };
 
@@ -155,10 +152,10 @@ export function FamilyTreeView() {
     const nodeId = active.id as string;
     const node = treeView.find(n => n.id === nodeId);
     if (node && node.position) {
-      const gridX = 36;
-      const gridY = 40;
-      const newX = node.position.x + delta.x / zoom;
-      const newY = node.position.y + delta.y / zoom;
+      const gridX = 72;
+      const gridY = 80;
+      const newX = node.position.x + delta.x;
+      const newY = node.position.y + delta.y;
 
       const snappedX = Math.round(newX / gridX) * gridX;
       const snappedY = Math.round(newY / gridY) * gridY;
