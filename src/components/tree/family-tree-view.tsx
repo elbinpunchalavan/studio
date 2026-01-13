@@ -148,23 +148,34 @@ export function FamilyTreeView() {
 
   const handleDragEnd = (event: DragEndEvent) => {
     if (!isDraggingMode) return;
-
+  
     const { active, delta } = event;
     const nodeId = active.id as string;
     const node = treeView.find(n => n.id === nodeId);
+  
     if (node && node.position) {
+      const nodeWidth = active.rect.current.initial?.width ?? 0;
+      const nodeHeight = active.rect.current.initial?.height ?? 0;
       const gridX = 70;
       const gridY = 80;
+  
+      // The node's new top-left position
       const newX = node.position.x + delta.x;
       const newY = node.position.y + delta.y;
-
-      const snappedX = Math.round(newX / gridX) * gridX;
-      const snappedY = Math.round(newY / gridY) * gridY;
-
+  
+      // Find the center of the grid cell to snap to
+      const snappedGridX = Math.floor(newX / gridX) * gridX + gridX / 2;
+      const snappedGridY = Math.floor(newY / gridY) * gridY + gridY / 2;
+  
+      // Calculate the top-left position to center the node in the grid cell
+      const finalX = snappedGridX - nodeWidth / 2;
+      const finalY = snappedGridY - nodeHeight / 2;
+  
       const newPosition = {
-        x: snappedX,
-        y: snappedY,
+        x: finalX,
+        y: finalY,
       };
+  
       updateNodePosition(nodeId, newPosition);
     }
   };
@@ -357,3 +368,4 @@ export function FamilyTreeView() {
     
 
     
+
