@@ -182,30 +182,14 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   updateDrawingLine: (end) => {
     set((state) => {
       if (!state.drawingLine) return {};
-
-      const { start } = state.drawingLine;
-      const dx = Math.abs(end.x - start.x);
-      const dy = Math.abs(end.y - start.y);
-
-      let newEnd = { ...end };
-      if (dx > dy) {
-        // Snap to horizontal
-        newEnd.y = start.y;
-      } else {
-        // Snap to vertical
-        newEnd.x = start.x;
-      }
-      
-      return { drawingLine: { ...state.drawingLine, end: newEnd } };
+      return { drawingLine: { ...state.drawingLine, end } };
     });
   },
 
   endDrawingLine: (endNodeId) => {
-    const { drawingLine } = get();
+    const { drawingLine, addRelationship } = get();
     if (drawingLine && endNodeId && drawingLine.startNodeId !== endNodeId) {
-      set({
-        pendingRelationship: { p1: drawingLine.startNodeId, p2: endNodeId },
-      });
+      addRelationship({ p1: drawingLine.startNodeId, p2: endNodeId, type: "parent" });
     }
     set({ drawingLine: null });
   },
