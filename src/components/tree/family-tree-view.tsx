@@ -243,39 +243,31 @@ export function FamilyTreeView() {
 
         const center1 = { x: relRect1.left + relRect1.width / 2, y: relRect1.top + relRect1.height / 2 };
         const center2 = { x: relRect2.left + relRect2.width / 2, y: relRect2.top + relRect2.height / 2 };
-
-        const getIntersectionPoint = (rect: typeof relRect1, otherCenter: Point) => {
-            const selfCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-            const dx = otherCenter.x - selfCenter.x;
-            const dy = otherCenter.y - selfCenter.y;
-
-            if (dx === 0 && dy === 0) return selfCenter;
-            
-            const halfWidth = rect.width / 2;
-            const halfHeight = rect.height / 2;
-            
-            const tanAngle = Math.abs(dy / dx);
-            const rectTan = halfHeight / halfWidth;
-
-            let x_intersect, y_intersect;
-
-            if (tanAngle < rectTan) {
-                // Intersects with left or right edge
-                 x_intersect = selfCenter.x + (dx > 0 ? halfWidth : -halfWidth);
-                 y_intersect = selfCenter.y + (x_intersect - selfCenter.x) * (dy/dx);
-            } else {
-                // Intersects with top or bottom edge
-                y_intersect = selfCenter.y + (dy > 0 ? halfHeight : -halfHeight);
-                x_intersect = selfCenter.x + (y_intersect - selfCenter.y) / (dy/dx);
-            }
-            
-            return { x: x_intersect, y: y_intersect };
-        };
-
-        const p1 = getIntersectionPoint(relRect1, center2);
-        const p2 = getIntersectionPoint(relRect2, center1);
         
-        return { p1, p2, id: `${rel.p1}-${rel.p2}-${rel.type}` };
+        const dx = center2.x - center1.x;
+        const dy = center2.y - center1.y;
+
+        let p1, p2, p3, p4;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+          // More horizontal
+          p1 = { x: center1.x, y: center1.y > center2.y ? relRect1.top : relRect1.bottom };
+          p4 = { x: center2.x, y: center2.y > center1.y ? relRect2.top : relRect2.bottom };
+          const midY = center1.y + dy / 2;
+          p2 = { x: center1.x, y: midY };
+          p3 = { x: center2.x, y: midY };
+        } else {
+          // More vertical
+          p1 = { x: center1.x > center2.x ? relRect1.left : relRect1.right, y: center1.y };
+          p4 = { x: center2.x > center1.x ? relRect2.left : relRect2.right, y: center2.y };
+          const midX = center1.x + dx / 2;
+          p2 = { x: midX, y: center1.y };
+          p3 = { x: midX, y: center2.y };
+        }
+        
+        const points = `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y} ${p4.x},${p4.y}`;
+        
+        return { points, id: `${rel.p1}-${rel.p2}-${rel.type}` };
       }
       return null;
     }).filter(Boolean);
@@ -329,6 +321,21 @@ export function FamilyTreeView() {
     scrollAreaRef.current = node;
   };
 
+  const getDrawingLinePoints = () => {
+    if (!drawingLine) return "";
+    const { start, end } = drawingLine;
+    const midX = (start.x + end.x) / 2;
+    const midY = (start.y + end.y) / 2;
+    
+    if (Math.abs(start.x - end.x) > Math.abs(start.y - end.y)) {
+      // Horizontal preference
+      return `${start.x},${start.y} ${midX},${start.y} ${midX},${end.y} ${end.x},${end.y}`;
+    } else {
+      // Vertical preference
+      return `${start.x},${start.y} ${start.x},${midY} ${end.x},${midY} ${end.x},${end.y}`;
+    }
+  };
+
 
   return (
     <DndContext 
@@ -374,22 +381,18 @@ export function FamilyTreeView() {
 
             <svg className="absolute top-0 left-0 w-full h-full pointer-events-none">
               {lineCoords.map(line => (
-                line && <line
+                line && <polyline
                   key={line.id}
-                  x1={line.p1.x}
-                  y1={line.p1.y}
-                  x2={line.p2.x}
-                  y2={line.p2.y}
+                  points={line.points}
+                  fill="none"
                   stroke="hsl(var(--muted-foreground))"
                   strokeWidth="2"
                 />
               ))}
               {drawingLine && (
-                <line
-                  x1={drawingLine.start.x}
-                  y1={drawingLine.start.y}
-                  x2={drawingLine.end.x}
-                  y2={drawingLine.end.y}
+                <polyline
+                  points={getDrawingLinePoints()}
+                  fill="none"
                   stroke="hsl(var(--primary))"
                   strokeWidth="2"
                 />
@@ -401,3 +404,5 @@ export function FamilyTreeView() {
     </DndContext>
   );
 }
+
+    
