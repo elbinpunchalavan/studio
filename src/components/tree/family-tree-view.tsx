@@ -192,21 +192,31 @@ export function FamilyTreeView() {
           const dy = otherCenter.y - selfCenter.y;
           const { width, height } = rect;
 
-          // Check for vertical intersection (top/bottom)
-          let t = height / (2 * Math.abs(dy));
-          let x = selfCenter.x + t * dx;
-          if (x >= rect.left && x <= rect.right) {
-            return { x, y: selfCenter.y + (dy > 0 ? height / 2 : -height / 2) };
+          if (dx === 0 && dy === 0) return selfCenter;
+
+          const tan = dy / dx;
+
+          let x, y;
+
+          // Check intersection with vertical sides
+          if (dx > 0) {
+            x = rect.right; // Right edge
+          } else {
+            x = rect.left; // Left edge
           }
-          
-          // Check for horizontal intersection (left/right)
-          t = width / (2 * Math.abs(dx));
-          let y = selfCenter.y + t * dy;
-          if (y >= rect.top && y <= rect.bottom) {
-            return { x: selfCenter.x + (dx > 0 ? width / 2 : -width / 2), y };
+          y = selfCenter.y + (x - selfCenter.x) * tan;
+
+          // If intersection is outside top/bottom boundaries, calculate for horizontal sides
+          if (y < rect.top || y > rect.bottom) {
+            if (dy > 0) {
+              y = rect.bottom; // Bottom edge
+            } else {
+              y = rect.top; // Top edge
+            }
+            x = selfCenter.x + (y - selfCenter.y) / tan;
           }
 
-          return selfCenter; // Fallback to center
+          return { x, y };
         }
 
         const p1 = getIntersection(relRect1, center2);
