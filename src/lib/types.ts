@@ -15,6 +15,11 @@ export interface Relationship {
   type: "spouse" | "parent"; // if parent, p1 is parent of p2
 }
 
+export interface PendingRelationship {
+  p1: string;
+  p2: string;
+}
+
 export interface FamilyTreeData {
   people: Person[];
   relationships: Relationship[];

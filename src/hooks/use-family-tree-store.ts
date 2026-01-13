@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { FamilyTreeData, Person, Relationship, TreeNode } from "@/lib/types";
+import type { FamilyTreeData, Person, Relationship, TreeNode, PendingRelationship } from "@/lib/types";
 import { v4 as uuidv4 } from "uuid";
 import { buildHierarchy } from "@/lib/family-tree-processor";
 
@@ -21,6 +21,7 @@ interface FamilyTreeState {
   selectedMemberId: string | null;
   addingSpouse: boolean;
   drawingLine: DrawingLine | null;
+  pendingRelationship: PendingRelationship | null;
   setSheetOpen: (open: boolean) => void;
   viewMember: (memberId: string) => void;
   openAddMember: (parentId?: string, isSpouse?: boolean) => void;
@@ -34,6 +35,8 @@ interface FamilyTreeState {
   endDrawingLine: (endNodeId?: string) => void;
   clearRelationships: () => void;
   addRelationship: (relationship: Relationship) => void;
+  confirmRelationship: (type: 'spouse' | 'parent') => void;
+  cancelRelationship: () => void;
   updateNodePosition: (nodeId: string, position: { x: number; y: number }) => void;
 }
 
@@ -47,6 +50,7 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   selectedMemberId: null,
   addingSpouse: false,
   drawingLine: null,
+  pendingRelationship: null,
 
   setSheetOpen: (open) => {
     if (!open) {
@@ -155,10 +159,11 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   },
 
   endDrawingLine: (endNodeId) => {
-    const { drawingLine, addRelationship } = get();
+    const { drawingLine } = get();
     if (drawingLine && endNodeId && drawingLine.startNodeId !== endNodeId) {
-      const newRelationship = { p1: drawingLine.startNodeId, p2: endNodeId, type: "spouse" as const };
-      addRelationship(newRelationship);
+      set({
+        pendingRelationship: { p1: drawingLine.startNodeId, p2: endNodeId },
+      });
     }
     set({ drawingLine: null });
   },
@@ -189,6 +194,24 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
       return state;
     });
   },
+
+  confirmRelationship: (type) => {
+    const { pendingRelationship, addRelationship } = get();
+    if (pendingRelationship) {
+        if(type === 'parent') {
+            // By default, let's assume p1 is the parent of p2
+            addRelationship({ ...pendingRelationship, type });
+        } else {
+            addRelationship({ ...pendingRelationship, type });
+        }
+    }
+    set({ pendingRelationship: null });
+  },
+  
+  cancelRelationship: () => {
+    set({ pendingRelationship: null });
+  },
+
   updateNodePosition: (nodeId: string, position: { x: number; y: number }) => {
     set(state => {
       const newFamilyTree = {
@@ -197,9 +220,6 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
           p.id === nodeId ? { ...p, position } : p
         ),
       };
-      // We don't need to rebuild the whole tree view for just a position update.
-      // This is a UI-only state change, but for simplicity we can update the main store.
-      // A more performant solution might have separate state for positions.
       return { familyTree: newFamilyTree, treeView: updateTreeView(newFamilyTree) };
     });
   },

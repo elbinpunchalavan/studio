@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/header";
 import { FamilyTreeView } from "@/components/tree/family-tree-view";
 import { MemberEditorSheet } from "@/components/sidebar/member-editor-sheet";
 import { GenerateTreeDialog } from "@/components/ai/generate-tree-dialog";
+import { RelationshipDialog } from "@/components/tree/relationship-dialog";
 
 export default function TreePage() {
   const [isClient, setIsClient] = useState(false);
@@ -25,6 +26,7 @@ export default function TreePage() {
       </main>
       <MemberEditorSheet />
       <GenerateTreeDialog />
+      <RelationshipDialog />
     </div>
   );
 }
