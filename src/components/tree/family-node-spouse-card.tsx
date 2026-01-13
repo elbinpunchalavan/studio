@@ -52,7 +52,8 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
       ref={ref}
       id={`person-${person.id}`}
       className={cn(
-        "w-64 h-40 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
+        "w-64 h-40 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent cursor-grab",
+        isDrawing && "cursor-pointer"
       )}
     >
       <div className="absolute top-0 left-0 right-0 h-1 flex">
@@ -66,7 +67,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
             <AvatarImage src={person1.avatarUrl} alt={person1.name} />
             <AvatarFallback className="text-lg bg-gray-100">
               {getInitials(person1.name)}
-            </AvatarFallback>
+            </Fallback>
           </Avatar>
           <div className="text-center mt-2">
             <p className="font-bold text-sm text-foreground truncate w-24">{person1.name}</p>
@@ -81,7 +82,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
             <AvatarImage src={person2.avatarUrl} alt={person2.name} />
             <AvatarFallback className="text-lg bg-gray-100">
               {getInitials(person2.name)}
-            </AvatarFallback>
+            </Fallback>
           </Avatar>
            <div className="text-center mt-2">
             <p className="font-bold text-sm text-foreground truncate w-24">{person2.name}</p>

@@ -6,6 +6,7 @@ export interface Person {
   deathDate?: string;
   notes?: string;
   avatarUrl?: string;
+  position?: { x: number; y: number };
 }
 
 export interface Relationship {

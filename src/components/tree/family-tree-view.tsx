@@ -8,12 +8,34 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "../ui/button";
 import { Pencil, ZoomIn, ZoomOut, Trash2, PlusCircle } from "lucide-react";
 import { FamilyNodeSpouseCard } from "./family-node-spouse-card";
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  useSortable,
+  rectSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 type Point = { x: number; y: number };
 
-function Node({ node, isDrawing }: { node: TreeNode; isDrawing: boolean }) {
-  const nodeRef = useRef<HTMLDivElement>(null);
+function DraggableNode({ node, isDrawing }: { node: TreeNode; isDrawing: boolean }) {
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: node.id, disabled: isDrawing });
   
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    position: 'absolute' as const,
+    left: node.position?.x || 0,
+    top: node.position?.y || 0,
+  };
+
   // Don't render the spouse again if they are already part of a spouse card
   const { treeView } = useFamilyTreeStore();
   const isSpouseAndRendered = treeView.some(n => 
@@ -24,12 +46,12 @@ function Node({ node, isDrawing }: { node: TreeNode; isDrawing: boolean }) {
   }
 
   return (
-    <div className="relative flex flex-col items-center">
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="relative flex flex-col items-center">
       <div className="flex items-center">
         {node.spouses && node.spouses.length > 0 ? (
-          <FamilyNodeSpouseCard ref={nodeRef} person={node} spouses={node.spouses} isDrawing={isDrawing}/>
+          <FamilyNodeSpouseCard person={node} spouses={node.spouses} isDrawing={isDrawing}/>
         ) : (
-          <FamilyNodeCard ref={nodeRef} person={node} isDrawing={isDrawing}/>
+          <FamilyNodeCard person={node} isDrawing={isDrawing}/>
         )}
       </div>
     </div>
@@ -37,9 +59,8 @@ function Node({ node, isDrawing }: { node: TreeNode; isDrawing: boolean }) {
 }
 
 
-
 export function FamilyTreeView() {
-  const { treeView, familyTree, drawingLine, updateDrawingLine, endDrawingLine, clearRelationships, openAddMember } = useFamilyTreeStore((state) => ({
+  const { treeView, familyTree, drawingLine, updateDrawingLine, endDrawingLine, clearRelationships, openAddMember, updateNodePosition } = useFamilyTreeStore((state) => ({
     treeView: state.treeView,
     familyTree: state.familyTree,
     drawingLine: state.drawingLine,
@@ -47,12 +68,21 @@ export function FamilyTreeView() {
     endDrawingLine: state.endDrawingLine,
     clearRelationships: state.clearRelationships,
     openAddMember: state.openAddMember,
+    updateNodePosition: state.updateNodePosition,
   }));
 
   const [zoom, setZoom] = useState(1);
   const [isDrawingMode, setIsDrawingMode] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [lineCoords, setLineCoords] = useState<any[]>([]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    })
+  );
 
   const handleZoomIn = () => setZoom((prev) => Math.min(prev + 0.1, 2));
   const handleZoomOut = () => setZoom((prev) => Math.max(prev - 0.1, 0.3));
@@ -85,6 +115,20 @@ export function FamilyTreeView() {
       endDrawingLine(endNodeId);
     }
   };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, delta } = event;
+    const nodeId = active.id as string;
+    const node = treeView.find(n => n.id === nodeId);
+    if (node && node.position) {
+      const newPosition = {
+        x: node.position.x + delta.x / zoom,
+        y: node.position.y + delta.y / zoom,
+      };
+      updateNodePosition(nodeId, newPosition);
+    }
+  };
+
 
   const updateLineCoordinates = useCallback(() => {
     const coords = familyTree.relationships.map(rel => {
@@ -135,6 +179,11 @@ export function FamilyTreeView() {
     // Recalculate on zoom or data change
     updateLineCoordinates();
   }, [zoom, treeView, updateLineCoordinates]);
+  
+  useEffect(() => {
+    // Recalculate when dragging stops
+    updateLineCoordinates();
+  }, [treeView.map(n => n.position), updateLineCoordinates]);
 
   if (familyTree.people.length === 0) {
     return (
@@ -149,59 +198,63 @@ export function FamilyTreeView() {
   }
 
   return (
-    <div className="relative h-full w-full" onMouseMove={handleMouseMove} onMouseUp={handleMouseUp}>
-      <div className="absolute top-4 right-4 z-10 flex gap-2">
-        <Button size="icon" variant={isDrawingMode ? "secondary" : "outline"} onClick={toggleDrawingMode} title="Toggle drawing mode">
-          <Pencil />
-        </Button>
-         <Button size="icon" variant="outline" onClick={clearRelationships} title="Clear all relationships">
-          <Trash2 />
-        </Button>
-        <Button size="icon" variant="outline" onClick={handleZoomOut} title="Zoom out">
-          <ZoomOut />
-        </Button>
-        <Button size="icon" variant="outline" onClick={handleZoomIn} title="Zoom in">
-          <ZoomIn />
-        </Button>
-      </div>
-      <ScrollArea className="h-full w-full">
-        <div 
-          ref={containerRef}
-          data-container-id="family-tree-container"
-          className="p-8 relative transition-transform duration-300 flex items-start justify-center"
-          style={{ transform: `scale(${zoom})`, transformOrigin: '0 0', width: '200vw', height: '200vh' }}
-        >
-          <div className="flex flex-wrap gap-8">
-            {treeView.map((person) => (
-              <Node key={person.id} node={person} isDrawing={isDrawingMode}/>
-            ))}
-          </div>
-
-          <svg className="absolute top-0 left-0 w-full h-full pointer-events-none">
-            {lineCoords.map(line => (
-              line && <line
-                key={line.id}
-                x1={line.p1.x}
-                y1={line.p1.y}
-                x2={line.p2.x}
-                y2={line.p2.y}
-                stroke="hsl(var(--muted-foreground))"
-                strokeWidth="2"
-              />
-            ))}
-            {drawingLine && (
-              <line
-                x1={drawingLine.start.x}
-                y1={drawingLine.start.y}
-                x2={drawingLine.end.x}
-                y2={drawingLine.end.y}
-                stroke="hsl(var(--primary))"
-                strokeWidth="2"
-              />
-            )}
-          </svg>
+    <DndContext sensors={sensors} onDragEnd={handleDragEnd} collisionDetection={closestCenter}>
+      <div className="relative h-full w-full" onMouseMove={handleMouseMove} onMouseUp={handleMouseUp}>
+        <div className="absolute top-4 right-4 z-10 flex gap-2">
+          <Button size="icon" variant={isDrawingMode ? "secondary" : "outline"} onClick={toggleDrawingMode} title="Toggle drawing mode">
+            <Pencil />
+          </Button>
+           <Button size="icon" variant="outline" onClick={clearRelationships} title="Clear all relationships">
+            <Trash2 />
+          </Button>
+          <Button size="icon" variant="outline" onClick={handleZoomOut} title="Zoom out">
+            <ZoomOut />
+          </Button>
+          <Button size="icon" variant="outline" onClick={handleZoomIn} title="Zoom in">
+            <ZoomIn />
+          </Button>
         </div>
-      </ScrollArea>
-    </div>
+        <ScrollArea className="h-full w-full">
+          <div 
+            ref={containerRef}
+            data-container-id="family-tree-container"
+            className="p-8 relative transition-transform duration-300 flex items-start justify-center"
+            style={{ transform: `scale(${zoom})`, transformOrigin: '0 0', width: '200vw', height: '200vh' }}
+          >
+            <div className="relative w-full h-full">
+              <SortableContext items={treeView.map(i => i.id)} strategy={rectSortingStrategy}>
+                {treeView.map((person) => (
+                  <DraggableNode key={person.id} node={person} isDrawing={isDrawingMode}/>
+                ))}
+              </SortableContext>
+            </div>
+
+            <svg className="absolute top-0 left-0 w-full h-full pointer-events-none">
+              {lineCoords.map(line => (
+                line && <line
+                  key={line.id}
+                  x1={line.p1.x}
+                  y1={line.p1.y}
+                  x2={line.p2.x}
+                  y2={line.p2.y}
+                  stroke="hsl(var(--muted-foreground))"
+                  strokeWidth="2"
+                />
+              ))}
+              {drawingLine && (
+                <line
+                  x1={drawingLine.start.x}
+                  y1={drawingLine.start.y}
+                  x2={drawingLine.end.x}
+                  y2={drawingLine.end.y}
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2"
+                />
+              )}
+            </svg>
+          </div>
+        </ScrollArea>
+      </div>
+    </DndContext>
   );
 }

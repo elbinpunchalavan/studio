@@ -34,6 +34,7 @@ interface FamilyTreeState {
   endDrawingLine: (endNodeId?: string) => void;
   clearRelationships: () => void;
   addRelationship: (relationship: Relationship) => void;
+  updateNodePosition: (nodeId: string, position: { x: number; y: number }) => void;
 }
 
 const updateTreeView = (familyTreeData: FamilyTreeData) => buildHierarchy(familyTreeData);
@@ -83,7 +84,7 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   },
 
   addPerson: (personData) => {
-    const newPerson: Person = { ...personData, id: uuidv4() };
+    const newPerson: Person = { ...personData, id: uuidv4(), position: { x: 200, y: 200 } };
     
     set(state => {
       const newFamilyTree = {
@@ -144,7 +145,6 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   endDrawingLine: (endNodeId) => {
     const { drawingLine, addRelationship } = get();
     if (drawingLine && endNodeId && drawingLine.startNodeId !== endNodeId) {
-      // For now, all manual relationships are 'spouse'. You could add a dialog to select the relationship type.
       const newRelationship = { p1: drawingLine.startNodeId, p2: endNodeId, type: "spouse" as const };
       addRelationship(newRelationship);
     }
@@ -176,5 +176,19 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
       }
       return state;
     });
-  }
+  },
+  updateNodePosition: (nodeId: string, position: { x: number; y: number }) => {
+    set(state => {
+      const newFamilyTree = {
+        ...state.familyTree,
+        people: state.familyTree.people.map(p => 
+          p.id === nodeId ? { ...p, position } : p
+        ),
+      };
+      // We don't need to rebuild the whole tree view for just a position update.
+      // This is a UI-only state change, but for simplicity we can update the main store.
+      // A more performant solution might have separate state for positions.
+      return { familyTree: newFamilyTree, treeView: updateTreeView(newFamilyTree) };
+    });
+  },
 }));

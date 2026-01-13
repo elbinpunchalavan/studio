@@ -32,5 +32,9 @@ export function buildHierarchy(data: FamilyTreeData): TreeNode[] {
   // it just returns all people with their spouses attached.
   // The tree view now renders a flat list of people.
   
-  return Array.from(peopleMap.values());
+  return Array.from(peopleMap.values()).map(p => ({
+    ...p,
+    // ensure position exists
+    position: p.position || { x: Math.random() * 800, y: Math.random() * 600 }
+  }));
 }
