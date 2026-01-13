@@ -36,13 +36,16 @@ function DraggableNode({ node, isDrawing }: { node: TreeNode; isDrawing: boolean
     top: node.position?.y || 0,
   };
 
+  const { familyTree } = useFamilyTreeStore();
+  const spouseRel = familyTree.relationships.find(r => r.type === 'spouse' && (r.p1 === node.id || r.p2 === node.id));
+
   // Don't render the spouse again if they are already part of a spouse card
-  const { treeView } = useFamilyTreeStore();
-  const isSpouseAndRendered = treeView.some(n => 
-    n.spouses.some(s => s.id === node.id) && n.id < node.id
-  );
-  if (isSpouseAndRendered && node.spouses.length > 0) {
-    return null;
+  if (spouseRel) {
+      const spouseId = spouseRel.p1 === node.id ? spouseRel.p2 : spouseRel.p1;
+      // To avoid double rendering, we only render the spouse card for the person with the "smaller" ID
+      if (node.id > spouseId) {
+        return null;
+      }
   }
 
   return (
@@ -184,7 +187,7 @@ export function FamilyTreeView() {
     // Recalculate when dragging stops
     const positions = treeView.map(n => n.position);
     updateLineCoordinates();
-  }, [treeView, updateLineCoordinates]);
+  }, [treeView.map(n => n.position).join(','), updateLineCoordinates]);
 
   if (familyTree.people.length === 0) {
     return (

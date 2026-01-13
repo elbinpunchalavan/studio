@@ -25,7 +25,7 @@ interface FamilyTreeState {
   viewMember: (memberId: string) => void;
   openAddMember: (parentId?: string, isSpouse?: boolean) => void;
   openEditMember: (memberId: string) => void;
-  addPerson: (person: Omit<Person, "id">, parentId?: string, isSpouse?: boolean) => void;
+  addPerson: (person: Omit<Person, "id">, relatedToId?: string, isSpouse?: boolean) => void;
   updatePerson: (person: Person) => void;
   deletePerson: (personId: string) => void;
   setTreeFromJson: (jsonString: string) => void;
@@ -83,18 +83,24 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
     });
   },
 
-  addPerson: (personData) => {
+  addPerson: (personData, relatedToId, isSpouse = false) => {
     const newPerson: Person = { ...personData, id: uuidv4(), position: { x: 200, y: 200 } };
     
     set(state => {
+      let newRelationships = state.familyTree.relationships;
+      if (relatedToId && isSpouse) {
+        newRelationships = [...newRelationships, { p1: relatedToId, p2: newPerson.id, type: "spouse" }];
+      }
+      
       const newFamilyTree = {
         ...state.familyTree,
-        people: [...state.familyTree.people, newPerson]
+        people: [...state.familyTree.people, newPerson],
+        relationships: newRelationships
       };
        return { familyTree: newFamilyTree, treeView: updateTreeView(newFamilyTree) };
     });
     
-    set({ sheetOpen: false, addingSpouse: false });
+    set({ sheetOpen: false, addingSpouse: false, selectedMemberId: null });
   },
 
   updatePerson: (updatedPerson) => {
@@ -125,7 +131,13 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
     try {
       const newTree: FamilyTreeData = JSON.parse(jsonString);
       if (Array.isArray(newTree.people) && Array.isArray(newTree.relationships)) {
-        set({ familyTree: newTree, treeView: updateTreeView(newTree), sheetOpen: false, selectedMemberId: null });
+        // Ensure all people have a position
+        const positionedPeople = newTree.people.map(p => ({
+          ...p,
+          position: p.position || { x: Math.random() * 800, y: Math.random() * 600 }
+        }));
+        const positionedTree = { ...newTree, people: positionedPeople };
+        set({ familyTree: positionedTree, treeView: updateTreeView(positionedTree), sheetOpen: false, selectedMemberId: null });
       } else {
         throw new Error("Invalid JSON structure for family tree.");
       }

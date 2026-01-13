@@ -233,14 +233,14 @@ export function MemberEditorSheet() {
 
   const title =
     sheetMode === "add"
-      ? addingSpouse ? "Add Spouse" : "Add Child"
+      ? addingSpouse ? "Add Spouse" : "Add New Member"
       : sheetMode === "edit"
       ? "Edit Family Member"
       : person?.name || "Member Details";
 
   const description =
     sheetMode === "add"
-      ? "Enter the details of the new family member."
+      ? addingSpouse ? `Enter the details for the spouse of ${familyTree.people.find(p => p.id === selectedMemberId)?.name}.` : "Enter the details of the new family member."
       : sheetMode === "edit"
       ? "Update the information for this family member."
       : `Details for ${person?.name}.`;
