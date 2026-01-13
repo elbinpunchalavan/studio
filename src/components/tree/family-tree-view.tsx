@@ -75,7 +75,6 @@ export function FamilyTreeView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [lineCoords, setLineCoords] = useState<any[]>([]);
-  const draggedNodeDimensions = useRef<{width: number, height: number} | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -169,17 +168,6 @@ export function FamilyTreeView() {
     }
   };
 
-   const handleDragStart = (event: DragStartEvent) => {
-    const { active } = event;
-    const nodeEl = document.getElementById(`person-${active.id}`);
-    if (nodeEl) {
-        draggedNodeDimensions.current = {
-            width: nodeEl.offsetWidth,
-            height: nodeEl.offsetHeight,
-        };
-    }
-  };
-
   const handleDragEnd = (event: DragEndEvent) => {
     if (!isDraggingMode) return;
   
@@ -187,8 +175,9 @@ export function FamilyTreeView() {
     const nodeId = active.id as string;
     const node = treeView.find(n => n.id === nodeId);
   
-    if (node && node.position && draggedNodeDimensions.current) {
-      const { width: nodeWidth, height: nodeHeight } = draggedNodeDimensions.current;
+    if (node && node.position) {
+      const nodeWidth = 140; // 8.75rem
+      const nodeHeight = 160; // 10rem
       const gridX = 35;
       const gridY = 40;
   
@@ -215,7 +204,6 @@ export function FamilyTreeView() {
   
       updateNodePosition(nodeId, newPosition);
     }
-    draggedNodeDimensions.current = null;
   };
 
 
@@ -350,7 +338,6 @@ export function FamilyTreeView() {
   return (
     <DndContext 
       sensors={sensors} 
-      onDragStart={handleDragStart}
       onDragEnd={handleDragEnd} 
       collisionDetection={closestCenter}
     >
@@ -417,4 +404,5 @@ export function FamilyTreeView() {
   );
 }
 
+    
     
