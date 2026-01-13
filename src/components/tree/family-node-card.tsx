@@ -51,7 +51,7 @@ export const FamilyNodeCard = React.forwardRef<HTMLDivElement, FamilyNodeCardPro
         ref={ref}
         id={`person-${person.id}`}
         className={cn(
-          "w-40 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-3 pb-2 group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
+          "w-30 h-30 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-3 pb-2 group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
           isDragging ? "cursor-grab" : isSelectable ? "cursor-pointer" : "cursor-default"
         )}
         onClick={handleCardClick}
@@ -66,7 +66,7 @@ export const FamilyNodeCard = React.forwardRef<HTMLDivElement, FamilyNodeCardPro
         </Avatar>
 
         <div className="text-center mt-3">
-          <p className="font-bold text-sm text-foreground truncate w-36">{person.name}</p>
+          <p className="font-bold text-sm text-foreground truncate w-28">{person.name}</p>
           <p className="text-xs text-muted-foreground">{birthYear}</p>
         </div>
 
