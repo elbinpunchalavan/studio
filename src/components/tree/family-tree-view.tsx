@@ -168,7 +168,7 @@ export function FamilyTreeView() {
         <div 
           ref={containerRef}
           data-container-id="family-tree-container"
-          className="p-8 relative transition-transform duration-300 flex items-center justify-center"
+          className="p-8 relative transition-transform duration-300 flex items-start justify-center"
           style={{ transform: `scale(${zoom})`, transformOrigin: '0 0', width: '200vw', height: '200vh' }}
         >
           <div className="flex flex-wrap gap-8">
