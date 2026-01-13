@@ -51,7 +51,7 @@ export const FamilyNodeCard = React.forwardRef<HTMLDivElement, FamilyNodeCardPro
         ref={ref}
         id={`person-${person.id}`}
         className={cn(
-          "w-40 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-3 pb-2 group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
+          "w-[8.75rem] h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-3 pb-2 group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
           isDragging ? "cursor-grab" : isSelectable ? "cursor-pointer" : "cursor-default"
         )}
         onClick={handleCardClick}

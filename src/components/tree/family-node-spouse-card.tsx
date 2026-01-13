@@ -57,7 +57,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
       ref={ref}
       id={`person-${person.id}`}
       className={cn(
-        "w-80 h-40 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-2 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
+        "w-[17.5rem] h-40 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-2 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
         isDragging ? "cursor-grab" : "cursor-default"
       )}
     >
