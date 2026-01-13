@@ -62,7 +62,7 @@ export function ConnectionPoint({ personId, side }: ConnectionPointProps) {
     <div
       data-person-id={personId}
       className={cn(
-        "absolute w-3 h-3 rounded-full bg-primary/50 cursor-pointer hover:bg-primary transition-colors",
+        "absolute w-3 h-3 rounded-full bg-primary cursor-pointer transition-colors",
         positionClasses[side]
       )}
       onMouseDown={handleMouseDown}
