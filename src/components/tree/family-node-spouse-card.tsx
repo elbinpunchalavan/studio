@@ -12,6 +12,7 @@ interface FamilyNodeSpouseCardProps {
   person: Person;
   spouses: Person[];
   isDrawing: boolean;
+  isDragging: boolean;
 }
 
 const getInitials = (name: string) => {
@@ -24,7 +25,7 @@ const getInitials = (name: string) => {
 };
 
 export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeSpouseCardProps>(
-  ({ person, spouses, isDrawing }, ref) => {
+  ({ person, spouses, isDrawing, isDragging }, ref) => {
   const { viewMember } = useFamilyTreeStore();
 
   if (spouses.length === 0) {
@@ -53,7 +54,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
       id={`person-${person.id}`}
       className={cn(
         "w-64 h-40 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
-        isDrawing ? "cursor-grab" : "cursor-default"
+        isDragging ? "cursor-grab" : "cursor-default"
       )}
     >
       <div className="absolute top-0 left-0 right-0 h-1 flex">

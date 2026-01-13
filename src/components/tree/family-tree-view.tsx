@@ -6,7 +6,7 @@ import type { TreeNode } from "@/lib/types";
 import { FamilyNodeCard } from "./family-node-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "../ui/button";
-import { Pencil, ZoomIn, ZoomOut, Trash2, PlusCircle } from "lucide-react";
+import { Pencil, ZoomIn, ZoomOut, Trash2, PlusCircle, Move } from "lucide-react";
 import { FamilyNodeSpouseCard } from "./family-node-spouse-card";
 import {
   DndContext,
@@ -25,8 +25,8 @@ import { CSS } from '@dnd-kit/utilities';
 
 type Point = { x: number; y: number };
 
-function DraggableNode({ node, isDrawing }: { node: TreeNode; isDrawing: boolean }) {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: node.id, disabled: !isDrawing });
+function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDrawing: boolean, isDragging: boolean }) {
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: node.id, disabled: !isDragging });
   
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -52,9 +52,9 @@ function DraggableNode({ node, isDrawing }: { node: TreeNode; isDrawing: boolean
     <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="relative flex flex-col items-center">
       <div className="flex items-center">
         {node.spouses && node.spouses.length > 0 ? (
-          <FamilyNodeSpouseCard person={node} spouses={node.spouses} isDrawing={isDrawing}/>
+          <FamilyNodeSpouseCard person={node} spouses={node.spouses} isDrawing={isDrawing} isDragging={isDragging} />
         ) : (
-          <FamilyNodeCard person={node} isDrawing={isDrawing}/>
+          <FamilyNodeCard person={node} isDrawing={isDrawing} isDragging={isDragging} />
         )}
       </div>
     </div>
@@ -76,6 +76,7 @@ export function FamilyTreeView() {
 
   const [zoom, setZoom] = useState(1);
   const [isDrawingMode, setIsDrawingMode] = useState(false);
+  const [isDraggingMode, setIsDraggingMode] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [lineCoords, setLineCoords] = useState<any[]>([]);
 
@@ -90,6 +91,7 @@ export function FamilyTreeView() {
   const handleZoomIn = () => setZoom((prev) => Math.min(prev + 0.1, 2));
   const handleZoomOut = () => setZoom((prev) => Math.max(prev - 0.1, 0.3));
   const toggleDrawingMode = () => setIsDrawingMode(!isDrawingMode);
+  const toggleDraggingMode = () => setIsDraggingMode(!isDraggingMode);
 
   const getContainerCoords = (e: MouseEvent): Point | null => {
     if (containerRef.current) {
@@ -158,8 +160,10 @@ export function FamilyTreeView() {
       }
       return null;
     }).filter(Boolean);
-    setLineCoords(coords);
-  }, [familyTree.relationships, zoom]);
+    if (JSON.stringify(coords) !== JSON.stringify(lineCoords)) {
+      setLineCoords(coords);
+    }
+  }, [familyTree.relationships, zoom, lineCoords]);
 
   useEffect(() => {
     updateLineCoordinates();
@@ -187,11 +191,11 @@ export function FamilyTreeView() {
     // Recalculate when dragging stops
     const positions = treeView.map(n => n.position);
     updateLineCoordinates();
-  }, [treeView.map(n => n.position).join(','), updateLineCoordinates]);
+  }, [treeView, updateLineCoordinates]);
 
   if (familyTree.people.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-center">
+      <div className="flex flex-col items-center justify-center h-full text-center p-8">
         <p className="text-muted-foreground mb-4">Your family tree is empty. Get started by adding the first member.</p>
         <Button onClick={() => openAddMember()}>
           <PlusCircle className="mr-2 h-4 w-4" />
@@ -205,6 +209,9 @@ export function FamilyTreeView() {
     <DndContext sensors={sensors} onDragEnd={handleDragEnd} collisionDetection={closestCenter}>
       <div className="relative h-full w-full" onMouseMove={handleMouseMove} onMouseUp={handleMouseUp}>
         <div className="absolute top-4 right-4 z-10 flex gap-2">
+          <Button size="icon" variant={isDraggingMode ? "secondary" : "outline"} onClick={toggleDraggingMode} title="Toggle drag mode">
+            <Move />
+          </Button>
           <Button size="icon" variant={isDrawingMode ? "secondary" : "outline"} onClick={toggleDrawingMode} title="Toggle drawing mode">
             <Pencil />
           </Button>
@@ -222,13 +229,13 @@ export function FamilyTreeView() {
           <div 
             ref={containerRef}
             data-container-id="family-tree-container"
-            className="p-8 relative transition-transform duration-300 flex items-start justify-center"
+            className="p-8 relative transition-transform duration-300 flex items-start justify-start"
             style={{ transform: `scale(${zoom})`, transformOrigin: '0 0', width: '200vw', height: '200vh' }}
           >
             <div className="relative w-full h-full">
               <SortableContext items={treeView.map(i => i.id)} strategy={rectSortingStrategy}>
                 {treeView.map((person) => (
-                  <DraggableNode key={person.id} node={person} isDrawing={isDrawingMode}/>
+                  <DraggableNode key={person.id} node={person} isDrawing={isDrawingMode} isDragging={isDraggingMode}/>
                 ))}
               </SortableContext>
             </div>

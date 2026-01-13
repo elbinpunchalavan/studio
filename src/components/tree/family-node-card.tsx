@@ -10,10 +10,11 @@ import { ConnectionPoint } from "./connection-point";
 interface FamilyNodeCardProps {
   person: Person;
   isDrawing: boolean;
+  isDragging: boolean;
 }
 
 export const FamilyNodeCard = React.forwardRef<HTMLDivElement, FamilyNodeCardProps>(
-  ({ person, isDrawing }, ref) => {
+  ({ person, isDrawing, isDragging }, ref) => {
     const { viewMember } = useFamilyTreeStore((state) => ({
       viewMember: state.viewMember,
     }));
@@ -47,9 +48,9 @@ export const FamilyNodeCard = React.forwardRef<HTMLDivElement, FamilyNodeCardPro
         id={`person-${person.id}`}
         className={cn(
           "w-36 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-4 pb-3 group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
-          isDrawing ? "cursor-grab" : "cursor-pointer"
+          isDragging ? "cursor-grab" : "cursor-pointer"
         )}
-        onClick={isDrawing ? undefined : handleCardClick}
+        onClick={isDragging ? undefined : handleCardClick}
       >
         <div className={cn("absolute top-0 left-0 right-0 h-1", bannerColorClass)}></div>
         
