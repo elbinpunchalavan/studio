@@ -188,6 +188,7 @@ export function FamilyTreeView() {
     const node = treeView.find(n => n.id === nodeId);
   
     if (node && node.position) {
+      const nodeWidth = active.rect.current.initial?.width ?? 0;
       const nodeHeight = active.rect.current.initial?.height ?? 0;
       const gridX = 35;
       const gridY = 40;
@@ -196,15 +197,16 @@ export function FamilyTreeView() {
       const newX = node.position.x + delta.x;
       const newY = node.position.y + delta.y;
   
-      // The point we want to snap is the vertical center of the card's left edge
+      // The center point of the card we want to snap
+      const anchorX = newX + nodeWidth / 2;
       const anchorY = newY + nodeHeight / 2;
   
       // Find the nearest grid intersection point to snap to
-      const snappedGridX = Math.round(newX / gridX) * gridX;
+      const snappedGridX = Math.round(anchorX / gridX) * gridX;
       const snappedGridY = Math.round(anchorY / gridY) * gridY;
   
       // Calculate the final top-left position for the node
-      const finalX = snappedGridX;
+      const finalX = snappedGridX - nodeWidth / 2;
       const finalY = snappedGridY - nodeHeight / 2;
   
       const newPosition = {
@@ -408,5 +410,7 @@ export function FamilyTreeView() {
     </DndContext>
   );
 }
+
+    
 
     
