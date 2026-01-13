@@ -26,7 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Pencil, Trash2, User, Bot, Loader, PlusCircle, Heart } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { suggestFamilyMemberInformation } from "@/ai/flows/suggest-family-member-information";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 
@@ -97,6 +97,20 @@ function MemberForm() {
         }
       : { name: "", birthDate: "", deathDate: "", notes: "" },
   });
+
+  useEffect(() => {
+    if (isEdit) {
+      form.reset({
+        name: person.name,
+        gender: person.gender,
+        birthDate: person.birthDate,
+        deathDate: person.deathDate,
+        notes: person.notes,
+      });
+    } else {
+      form.reset({ name: "", birthDate: "", deathDate: "", notes: "" });
+    }
+  }, [person, isEdit, form]);
 
   const [isSuggesting, setIsSuggesting] = useState(false);
 
