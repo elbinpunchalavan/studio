@@ -11,8 +11,17 @@ import { FamilyNodeSpouseCard } from "./family-node-spouse-card";
 
 type Point = { x: number; y: number };
 
-function Node({ node, isRoot, isDrawing }: { node: TreeNode; isRoot: boolean; isDrawing: boolean }) {
+function Node({ node, isDrawing }: { node: TreeNode; isDrawing: boolean }) {
   const nodeRef = useRef<HTMLDivElement>(null);
+  
+  // Don't render the spouse again if they are already part of a spouse card
+  const { treeView } = useFamilyTreeStore();
+  const isSpouseAndRendered = treeView.some(n => 
+    n.spouses.some(s => s.id === node.id) && n.id < node.id
+  );
+  if (isSpouseAndRendered && node.spouses.length > 0) {
+    return null;
+  }
 
   return (
     <div className="relative flex flex-col items-center">
@@ -30,7 +39,8 @@ function Node({ node, isRoot, isDrawing }: { node: TreeNode; isRoot: boolean; is
 
 
 export function FamilyTreeView() {
-  const { familyTree, drawingLine, updateDrawingLine, endDrawingLine, clearRelationships } = useFamilyTreeStore((state) => ({
+  const { treeView, familyTree, drawingLine, updateDrawingLine, endDrawingLine, clearRelationships } = useFamilyTreeStore((state) => ({
+    treeView: state.treeView,
     familyTree: state.familyTree,
     drawingLine: state.drawingLine,
     updateDrawingLine: state.updateDrawingLine,
@@ -96,7 +106,7 @@ export function FamilyTreeView() {
           y: (rect2.top + rect2.height / 2 - containerRect.top) / zoom,
         };
         
-        return { p1, p2, id: `${rel.p1}-${rel.p2}` };
+        return { p1, p2, id: `${rel.p1}-${rel.p2}-${rel.type}` };
       }
       return null;
     }).filter(Boolean);
@@ -106,21 +116,24 @@ export function FamilyTreeView() {
   useEffect(() => {
     updateLineCoordinates();
     const observer = new MutationObserver(updateLineCoordinates);
-    if(containerRef.current) {
-      observer.observe(containerRef.current, { childList: true, subtree: true });
+    const container = containerRef.current;
+    if(container) {
+      observer.observe(container, { childList: true, subtree: true, attributes: true });
     }
     window.addEventListener('resize', updateLineCoordinates);
     
     return () => {
-      observer.disconnect();
+      if (container) {
+        observer.disconnect();
+      }
       window.removeEventListener('resize', updateLineCoordinates);
     };
   }, [updateLineCoordinates]);
 
   useEffect(() => {
-    // Recalculate on zoom change
+    // Recalculate on zoom or data change
     updateLineCoordinates();
-  }, [zoom, updateLineCoordinates]);
+  }, [zoom, treeView, updateLineCoordinates]);
 
   if (familyTree.people.length === 0) {
     return (
@@ -154,8 +167,8 @@ export function FamilyTreeView() {
           style={{ transform: `scale(${zoom})`, transformOrigin: '0 0', width: '200vw', height: '200vh' }}
         >
           <div className="flex flex-wrap gap-8 justify-center items-start">
-            {familyTree.people.map((person) => (
-              <Node key={person.id} node={person as TreeNode} isRoot={true} isDrawing={isDrawingMode}/>
+            {treeView.map((person) => (
+              <Node key={person.id} node={person} isDrawing={isDrawingMode}/>
             ))}
           </div>
 

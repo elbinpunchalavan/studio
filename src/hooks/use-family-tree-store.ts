@@ -1,9 +1,10 @@
 "use client";
 
 import { create } from "zustand";
-import type { FamilyTreeData, Person, Relationship } from "@/lib/types";
+import type { FamilyTreeData, Person, Relationship, TreeNode } from "@/lib/types";
 import { v4 as uuidv4 } from "uuid";
 import { sampleFamilyTree } from "@/lib/sample-data";
+import { buildHierarchy } from "@/lib/family-tree-processor";
 
 type SheetMode = "view" | "add" | "edit";
 
@@ -16,6 +17,7 @@ interface DrawingLine {
 interface FamilyTreeState {
   isStoreInitialized: boolean;
   familyTree: FamilyTreeData;
+  treeView: TreeNode[];
   sheetOpen: boolean;
   sheetMode: SheetMode;
   selectedMemberId: string | null;
@@ -37,9 +39,12 @@ interface FamilyTreeState {
   addRelationship: (relationship: Relationship) => void;
 }
 
+const updateTreeView = (familyTreeData: FamilyTreeData) => buildHierarchy(familyTreeData);
+
 export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   isStoreInitialized: false,
   familyTree: { people: [], relationships: [] },
+  treeView: [],
   sheetOpen: false,
   sheetMode: "view",
   selectedMemberId: null,
@@ -47,7 +52,11 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   drawingLine: null,
 
   initializeStore: (initialData) => {
-    set({ familyTree: initialData, isStoreInitialized: true });
+    set({ 
+      familyTree: initialData, 
+      treeView: updateTreeView(initialData),
+      isStoreInitialized: true 
+    });
   },
 
   setSheetOpen: (open) => {
@@ -88,12 +97,13 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   addPerson: (personData, relatedToId, isSpouse = false) => {
     const newPerson: Person = { ...personData, id: uuidv4() };
     
-    set(state => ({
-      familyTree: {
+    set(state => {
+      const newFamilyTree = {
         ...state.familyTree,
         people: [...state.familyTree.people, newPerson]
-      }
-    }));
+      };
+       return { familyTree: newFamilyTree, treeView: updateTreeView(newFamilyTree) };
+    });
 
     if (relatedToId) {
        get().addRelationship({ p1: relatedToId, p2: newPerson.id, type: isSpouse ? 'spouse' : 'parent' });
@@ -103,34 +113,34 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   },
 
   updatePerson: (updatedPerson) => {
-    set((state) => ({
-      familyTree: {
+    set((state) => {
+      const newFamilyTree = {
         ...state.familyTree,
         people: state.familyTree.people.map((p) =>
           p.id === updatedPerson.id ? updatedPerson : p
         ),
-      },
-      sheetOpen: false,
-    }));
+      };
+      return { familyTree: newFamilyTree, treeView: updateTreeView(newFamilyTree), sheetOpen: false };
+    });
   },
 
   deletePerson: (personId) => {
-    set((state) => ({
-      familyTree: {
+    set((state) => {
+       const newFamilyTree = {
         people: state.familyTree.people.filter((p) => p.id !== personId),
         relationships: state.familyTree.relationships.filter(
           (r) => r.p1 !== personId && r.p2 !== personId
         ),
-      },
-      sheetOpen: false,
-    }));
+      };
+      return { familyTree: newFamilyTree, treeView: updateTreeView(newFamilyTree), sheetOpen: false };
+    });
   },
   
   setTreeFromJson: (jsonString) => {
     try {
       const newTree: FamilyTreeData = JSON.parse(jsonString);
       if (Array.isArray(newTree.people) && Array.isArray(newTree.relationships)) {
-        set({ familyTree: newTree, sheetOpen: false, selectedMemberId: null });
+        set({ familyTree: newTree, treeView: updateTreeView(newTree), sheetOpen: false, selectedMemberId: null });
       } else {
         throw new Error("Invalid JSON structure for family tree.");
       }
@@ -148,21 +158,22 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   },
 
   endDrawingLine: (endNodeId) => {
-    const { drawingLine } = get();
+    const { drawingLine, addRelationship } = get();
     if (drawingLine && endNodeId && drawingLine.startNodeId !== endNodeId) {
-      const newRelationship = { p1: drawingLine.startNodeId, p2: endNodeId, type: "parent" as const };
-      get().addRelationship(newRelationship);
+      const newRelationship = { p1: drawingLine.startNodeId, p2: endNodeId, type: "spouse" as const }; // Defaulting to spouse for now
+      addRelationship(newRelationship);
     }
     set({ drawingLine: null });
   },
   
   clearRelationships: () => {
-    set(state => ({
-        familyTree: {
-            ...state.familyTree,
-            relationships: []
-        }
-    }))
+    set(state => {
+      const newFamilyTree = {
+          ...state.familyTree,
+          relationships: []
+      };
+      return { familyTree: newFamilyTree, treeView: updateTreeView(newFamilyTree) };
+    })
   },
 
   addRelationship: (relationship: Relationship) => {
@@ -172,12 +183,11 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
       );
 
       if (!existing) {
-        return {
-          familyTree: {
-            ...state.familyTree,
-            relationships: [...state.familyTree.relationships, relationship],
-          },
+        const newFamilyTree = {
+          ...state.familyTree,
+          relationships: [...state.familyTree.relationships, relationship],
         };
+        return { familyTree: newFamilyTree, treeView: updateTreeView(newFamilyTree) };
       }
       return state;
     });
