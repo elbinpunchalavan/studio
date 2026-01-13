@@ -67,7 +67,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
             <AvatarImage src={person1.avatarUrl} alt={person1.name} />
             <AvatarFallback className="text-lg bg-gray-100">
               {getInitials(person1.name)}
-            </Fallback>
+            </AvatarFallback>
           </Avatar>
           <div className="text-center mt-2">
             <p className="font-bold text-sm text-foreground truncate w-24">{person1.name}</p>
@@ -82,7 +82,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
             <AvatarImage src={person2.avatarUrl} alt={person2.name} />
             <AvatarFallback className="text-lg bg-gray-100">
               {getInitials(person2.name)}
-            </Fallback>
+            </AvatarFallback>
           </Avatar>
            <div className="text-center mt-2">
             <p className="font-bold text-sm text-foreground truncate w-24">{person2.name}</p>
