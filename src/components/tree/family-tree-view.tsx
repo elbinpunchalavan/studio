@@ -186,41 +186,36 @@ export function FamilyTreeView() {
         const center1 = { x: relRect1.left + relRect1.width / 2, y: relRect1.top + relRect1.height / 2 };
         const center2 = { x: relRect2.left + relRect2.width / 2, y: relRect2.top + relRect2.height / 2 };
 
-        const getIntersection = (rect: typeof relRect1, otherCenter: Point) => {
-          const selfCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-          const dx = otherCenter.x - selfCenter.x;
-          const dy = otherCenter.y - selfCenter.y;
-          const { width, height } = rect;
+        const getIntersectionPoint = (rect: typeof relRect1, otherCenter: Point) => {
+            const selfCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+            const dx = otherCenter.x - selfCenter.x;
+            const dy = otherCenter.y - selfCenter.y;
 
-          if (dx === 0 && dy === 0) return selfCenter;
+            // angle of the line
+            const angle = Math.atan2(dy, dx);
+            
+            // half width and half height of the rectangle
+            const halfWidth = rect.width / 2;
+            const halfHeight = rect.height / 2;
 
-          const tan = dy / dx;
+            // Calculate the intersection point
+            const tanAngle = Math.tan(angle);
+            const edgeY = halfHeight * Math.sign(dy);
+            const edgeX = (halfHeight / Math.abs(tanAngle)) * Math.sign(dx);
 
-          let x, y;
-
-          // Check intersection with vertical sides
-          if (dx > 0) {
-            x = rect.right; // Right edge
-          } else {
-            x = rect.left; // Left edge
-          }
-          y = selfCenter.y + (x - selfCenter.x) * tan;
-
-          // If intersection is outside top/bottom boundaries, calculate for horizontal sides
-          if (y < rect.top || y > rect.bottom) {
-            if (dy > 0) {
-              y = rect.bottom; // Bottom edge
+            if (Math.abs(edgeX) < halfWidth) {
+                // We're intersecting the top or bottom edge
+                return { x: selfCenter.x + edgeX, y: selfCenter.y + edgeY };
             } else {
-              y = rect.top; // Top edge
+                // We're intersecting the left or right edge
+                const edgeX2 = halfWidth * Math.sign(dx);
+                const edgeY2 = halfWidth * Math.abs(tanAngle) * Math.sign(dy);
+                return { x: selfCenter.x + edgeX2, y: selfCenter.y + edgeY2 };
             }
-            x = selfCenter.x + (y - selfCenter.y) / tan;
-          }
+        };
 
-          return { x, y };
-        }
-
-        const p1 = getIntersection(relRect1, center2);
-        const p2 = getIntersection(relRect2, center1);
+        const p1 = getIntersectionPoint(relRect1, center2);
+        const p2 = getIntersectionPoint(relRect2, center1);
         
         return { p1, p2, id: `${rel.p1}-${rel.p2}-${rel.type}` };
       }
