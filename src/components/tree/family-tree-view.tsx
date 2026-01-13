@@ -30,7 +30,7 @@ function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDraw
         width: 140, // standard card width
         height: 160
     },
-    disabled: !isDragging,
+    disabled: !isDrawing && !isDragging,
   });
 
   const style = transform ? {
