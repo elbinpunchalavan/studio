@@ -171,16 +171,16 @@ export function FamilyTreeView() {
     const node = treeView.find(n => n.id === nodeId);
   
     if (node && node.position) {
-      const gridX = 35;
-      const gridY = 40;
+      const cardWidth = 140; // 8.75rem
+      const cardHeight = 160; // 10rem
   
       // The node's new top-left position after drag
       const newX = node.position.x + delta.x;
       const newY = node.position.y + delta.y;
   
-      // Find the nearest grid line to snap the left and top to
-      const finalX = Math.round(newX / gridX) * gridX;
-      const finalY = Math.round(newY / gridY) * gridY;
+      // Snap to a grid based on card dimensions
+      const finalX = Math.round(newX / cardWidth) * cardWidth;
+      const finalY = Math.round(newY / cardHeight) * cardHeight;
   
       const newPosition = {
         x: finalX,
