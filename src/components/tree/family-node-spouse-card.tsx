@@ -50,14 +50,14 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
   const person1BannerColor = person1.gender === 'male' ? 'bg-blue-400' : person1.gender === 'female' ? 'bg-pink-400' : 'bg-gray-400';
   const person2BannerColor = person2.gender === 'male' ? 'bg-blue-400' : person2.gender === 'female' ? 'bg-pink-400' : 'bg-gray-400';
   
-  const isSelectable = !isDragging && !isDrawing;
+  const isSelectable = !isDragging && !isDragging;
 
   return (
     <div
       ref={ref}
       id={`person-${person.id}`}
       className={cn(
-        "w-64 h-32 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-2 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
+        "w-80 h-40 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-2 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
         isDragging ? "cursor-grab" : "cursor-default"
       )}
     >
@@ -66,31 +66,31 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
         <div className={cn("w-1/2 h-full", person2BannerColor)}></div>
       </div>
       
-      <div className="flex items-center justify-center gap-2">
+      <div className="flex items-center justify-center gap-4">
         <div className={cn("flex flex-col items-center gap-1 pt-1", isSelectable && "cursor-pointer")} onClick={(e) => handleCardClick(e, person1.id)}>
-          <Avatar className="h-12 w-12 border-2 border-white shadow-lg">
+          <Avatar className="h-16 w-16 border-2 border-white shadow-lg">
             <AvatarImage src={person1.avatarUrl} alt={person1.name} />
             <AvatarFallback className="text-base bg-gray-100">
               {getInitials(person1.name)}
             </AvatarFallback>
           </Avatar>
           <div className="text-center mt-1">
-            <p className="font-bold text-xs text-foreground truncate w-24">{person1.name}</p>
+            <p className="font-bold text-sm text-foreground truncate w-28">{person1.name}</p>
             <p className="text-xs text-muted-foreground">{birthYear1}</p>
           </div>
         </div>
 
-        <Heart className="text-pink-400 shrink-0 h-4 w-4 animate-popup" />
+        <Heart className="text-pink-400 shrink-0 h-6 w-6 animate-popup" />
 
         <div className={cn("flex flex-col items-center gap-1 pt-1", isSelectable && "cursor-pointer")} onClick={(e) => handleCardClick(e, person2.id)}>
-          <Avatar className="h-12 w-12 border-2 border-white shadow-lg">
+          <Avatar className="h-16 w-16 border-2 border-white shadow-lg">
             <AvatarImage src={person2.avatarUrl} alt={person2.name} />
             <AvatarFallback className="text-base bg-gray-100">
               {getInitials(person2.name)}
             </AvatarFallback>
           </Avatar>
            <div className="text-center mt-1">
-            <p className="font-bold text-xs text-foreground truncate w-24">{person2.name}</p>
+            <p className="font-bold text-sm text-foreground truncate w-28">{person2.name}</p>
             <p className="text-xs text-muted-foreground">{birthYear2}</p>
           </div>
         </div>
