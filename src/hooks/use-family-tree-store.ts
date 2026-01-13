@@ -3,7 +3,6 @@
 import { create } from "zustand";
 import type { FamilyTreeData, Person, Relationship, TreeNode } from "@/lib/types";
 import { v4 as uuidv4 } from "uuid";
-import { sampleFamilyTree } from "@/lib/sample-data";
 import { buildHierarchy } from "@/lib/family-tree-processor";
 
 type SheetMode = "view" | "add" | "edit";
@@ -15,7 +14,6 @@ interface DrawingLine {
 }
 
 interface FamilyTreeState {
-  isStoreInitialized: boolean;
   familyTree: FamilyTreeData;
   treeView: TreeNode[];
   sheetOpen: boolean;
@@ -23,7 +21,6 @@ interface FamilyTreeState {
   selectedMemberId: string | null;
   addingSpouse: boolean;
   drawingLine: DrawingLine | null;
-  initializeStore: (initialData: FamilyTreeData) => void;
   setSheetOpen: (open: boolean) => void;
   viewMember: (memberId: string) => void;
   openAddMember: (parentId?: string, isSpouse?: boolean) => void;
@@ -42,7 +39,6 @@ interface FamilyTreeState {
 const updateTreeView = (familyTreeData: FamilyTreeData) => buildHierarchy(familyTreeData);
 
 export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
-  isStoreInitialized: false,
   familyTree: { people: [], relationships: [] },
   treeView: [],
   sheetOpen: false,
@@ -50,14 +46,6 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   selectedMemberId: null,
   addingSpouse: false,
   drawingLine: null,
-
-  initializeStore: (initialData) => {
-    set({ 
-      familyTree: initialData, 
-      treeView: updateTreeView(initialData),
-      isStoreInitialized: true 
-    });
-  },
 
   setSheetOpen: (open) => {
     if (!open) {
@@ -94,7 +82,7 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
     });
   },
 
-  addPerson: (personData, relatedToId, isSpouse = false) => {
+  addPerson: (personData) => {
     const newPerson: Person = { ...personData, id: uuidv4() };
     
     set(state => {
