@@ -57,7 +57,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
       ref={ref}
       id={`person-${person.id}`}
       className={cn(
-        "w-64 h-40 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
+        "w-80 h-40 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
         isDragging ? "cursor-grab" : "cursor-default"
       )}
     >
@@ -66,7 +66,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
         <div className={cn("w-1/2 h-full", person2BannerColor)}></div>
       </div>
       
-      <div className="flex items-center justify-center gap-2">
+      <div className="flex items-center justify-center gap-4">
         <div className={cn("flex flex-col items-center gap-1 pt-1", isSelectable && "cursor-pointer")} onClick={(e) => handleCardClick(e, person1.id)}>
           <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
             <AvatarImage src={person1.avatarUrl} alt={person1.name} />
@@ -75,7 +75,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
             </AvatarFallback>
           </Avatar>
           <div className="text-center mt-2">
-            <p className="font-bold text-sm text-foreground truncate w-24">{person1.name}</p>
+            <p className="font-bold text-sm text-foreground truncate w-28">{person1.name}</p>
             <p className="text-xs text-muted-foreground">{birthYear1}</p>
           </div>
         </div>
@@ -90,7 +90,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
             </AvatarFallback>
           </Avatar>
            <div className="text-center mt-2">
-            <p className="font-bold text-sm text-foreground truncate w-24">{person2.name}</p>
+            <p className="font-bold text-sm text-foreground truncate w-28">{person2.name}</p>
             <p className="text-xs text-muted-foreground">{birthYear2}</p>
           </div>
         </div>
