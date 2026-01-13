@@ -182,8 +182,9 @@ export function FamilyTreeView() {
   
   useEffect(() => {
     // Recalculate when dragging stops
+    const positions = treeView.map(n => n.position);
     updateLineCoordinates();
-  }, [treeView.map(n => n.position), updateLineCoordinates]);
+  }, [treeView, updateLineCoordinates]);
 
   if (familyTree.people.length === 0) {
     return (
