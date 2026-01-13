@@ -90,8 +90,26 @@ export function FamilyTreeView() {
 
   const handleZoomIn = () => setZoom((prev) => Math.min(prev + 0.1, 2));
   const handleZoomOut = () => setZoom((prev) => Math.max(prev - 0.1, 0.3));
-  const toggleDrawingMode = () => setIsDrawingMode(!isDrawingMode);
-  const toggleDraggingMode = () => setIsDraggingMode(!isDraggingMode);
+  
+  const toggleDrawingMode = () => {
+    setIsDrawingMode(prev => {
+      const newIsDrawing = !prev;
+      if (newIsDrawing && isDraggingMode) {
+        setIsDraggingMode(false);
+      }
+      return newIsDrawing;
+    });
+  };
+  
+  const toggleDraggingMode = () => {
+    setIsDraggingMode(prev => {
+      const newIsDragging = !prev;
+      if (newIsDragging && isDrawingMode) {
+        setIsDrawingMode(false);
+      }
+      return newIsDragging;
+    });
+  };
 
   const getContainerCoords = (e: MouseEvent): Point | null => {
     if (containerRef.current) {
