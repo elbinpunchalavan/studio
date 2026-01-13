@@ -190,31 +190,15 @@ export function FamilyTreeView() {
             const selfCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
             const dx = otherCenter.x - selfCenter.x;
             const dy = otherCenter.y - selfCenter.y;
-            
+
             if (dx === 0 && dy === 0) return selfCenter;
+            
+            const angle = Math.atan2(dy, dx);
+            const tanAngle = Math.tan(angle);
 
             const halfWidth = rect.width / 2;
             const halfHeight = rect.height / 2;
-            
-            const slope = Math.abs(dy / dx);
-            const rectSlope = halfHeight / halfWidth;
 
-            let x_intersect: number, y_intersect: number;
-            
-            if (slope < rectSlope) {
-                // Intersects with left or right edge
-                x_intersect = selfCenter.x + (dx > 0 ? halfWidth : -halfWidth);
-                y_intersect = selfCenter.y + tanAngle * (x_intersect - selfCenter.x);
-            } else {
-                // Intersects with top or bottom edge
-                y_intersect = selfCenter.y + (dy > 0 ? halfHeight : -halfHeight);
-                x_intersect = selfCenter.x + (y_intersect - selfCenter.y) / tanAngle;
-            }
-
-            // angle of the line
-            const angle = Math.atan2(dy, dx);
-
-            const tanAngle = Math.tan(angle);
             let x, y;
 
             // Top or bottom
