@@ -100,8 +100,6 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
           <>
             <ConnectionPoint personId={person.id} side="top" />
             <ConnectionPoint personId={person.id} side="bottom" />
-            <ConnectionPoint personId={person.id} side="left" />
-            <ConnectionPoint personId={person.id} side="right" />
           </>
         )}
     </div>

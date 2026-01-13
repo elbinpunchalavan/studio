@@ -244,25 +244,22 @@ export function FamilyTreeView() {
         const center1 = { x: relRect1.left + relRect1.width / 2, y: relRect1.top + relRect1.height / 2 };
         const center2 = { x: relRect2.left + relRect2.width / 2, y: relRect2.top + relRect2.height / 2 };
         
-        const dx = center2.x - center1.x;
-        const dy = center2.y - center1.y;
-
         let p1, p2, p3, p4;
 
-        if (Math.abs(dx) > Math.abs(dy)) {
-          // More horizontal
+        if (rel.type === 'spouse') {
+          // Horizontal line for spouses
+           p1 = { x: relRect1.left + relRect1.width / 2, y: relRect1.top > relRect2.top ? relRect1.top : relRect1.bottom };
+           p4 = { x: relRect2.left + relRect2.width / 2, y: relRect2.top > relRect1.top ? relRect2.top : relRect2.bottom };
+           const midY = center1.y + (center2.y - center1.y) / 2;
+           p2 = { x: center1.x, y: midY };
+           p3 = { x: center2.x, y: midY };
+        } else {
+          // Vertical lines for parent-child
           p1 = { x: center1.x, y: center1.y > center2.y ? relRect1.top : relRect1.bottom };
           p4 = { x: center2.x, y: center2.y > center1.y ? relRect2.top : relRect2.bottom };
-          const midY = center1.y + dy / 2;
-          p2 = { x: center1.x, y: midY };
-          p3 = { x: center2.x, y: midY };
-        } else {
-          // More vertical
-          p1 = { x: center1.x > center2.x ? relRect1.left : relRect1.right, y: center1.y };
-          p4 = { x: center2.x > center1.x ? relRect2.left : relRect2.right, y: center2.y };
-          const midX = center1.x + dx / 2;
-          p2 = { x: midX, y: center1.y };
-          p3 = { x: midX, y: center2.y };
+          const midY = p1.y + (p4.y - p1.y)/2;
+          p2 = { x: p1.x, y: midY };
+          p3 = { x: p4.x, y: midY };
         }
         
         const points = `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y} ${p4.x},${p4.y}`;
