@@ -168,10 +168,10 @@ export function FamilyTreeView() {
         <div 
           ref={containerRef}
           data-container-id="family-tree-container"
-          className="p-8 relative transition-transform duration-300 origin-top-left"
+          className="p-8 relative transition-transform duration-300 flex items-center justify-center"
           style={{ transform: `scale(${zoom})`, transformOrigin: '0 0', width: '200vw', height: '200vh' }}
         >
-          <div className="flex flex-wrap gap-8 justify-center items-start">
+          <div className="flex flex-wrap gap-8">
             {treeView.map((person) => (
               <Node key={person.id} node={person} isDrawing={isDrawingMode}/>
             ))}
