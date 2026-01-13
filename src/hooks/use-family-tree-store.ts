@@ -104,10 +104,6 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
       };
        return { familyTree: newFamilyTree, treeView: updateTreeView(newFamilyTree) };
     });
-
-    if (relatedToId) {
-       get().addRelationship({ p1: relatedToId, p2: newPerson.id, type: isSpouse ? 'spouse' : 'parent' });
-    }
     
     set({ sheetOpen: false, addingSpouse: false });
   },
@@ -160,7 +156,8 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   endDrawingLine: (endNodeId) => {
     const { drawingLine, addRelationship } = get();
     if (drawingLine && endNodeId && drawingLine.startNodeId !== endNodeId) {
-      const newRelationship = { p1: drawingLine.startNodeId, p2: endNodeId, type: "spouse" as const }; // Defaulting to spouse for now
+      // For now, all manual relationships are 'spouse'. You could add a dialog to select the relationship type.
+      const newRelationship = { p1: drawingLine.startNodeId, p2: endNodeId, type: "spouse" as const };
       addRelationship(newRelationship);
     }
     set({ drawingLine: null });
