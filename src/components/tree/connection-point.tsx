@@ -14,30 +14,38 @@ export function ConnectionPoint({ personId, side }: ConnectionPointProps) {
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     e.stopPropagation();
-    const rect = e.currentTarget.parentElement!.getBoundingClientRect();
-    const containerRect = e.currentTarget.parentElement!.parentElement!.parentElement!.getBoundingClientRect();
-    const zoom = parseFloat(e.currentTarget.parentElement!.parentElement!.parentElement!.style.transform.replace('scale(', '').replace(')', '')) || 1;
+    const nodeEl = document.getElementById(`person-${personId}`);
+    if (!nodeEl || !nodeEl.parentElement) return;
+    
+    const containerRect = nodeEl.closest('[data-container-id="family-tree-container"]')?.getBoundingClientRect();
+    if (!containerRect) return;
+
+    const nodeRect = nodeEl.getBoundingClientRect();
+    const zoom = parseFloat(nodeEl.closest('[style*="scale"]')?.style.transform.replace('scale(', '').replace(')', '')) || 1;
 
     let startX = 0;
     let startY = 0;
+    
+    const relativeLeft = (nodeRect.left - containerRect.left) / zoom;
+    const relativeTop = (nodeRect.top - containerRect.top) / zoom;
 
     switch (side) {
-        case 'top':
-            startX = (rect.left + rect.width / 2 - containerRect.left) / zoom;
-            startY = (rect.top - containerRect.top) / zoom;
-            break;
-        case 'bottom':
-            startX = (rect.left + rect.width / 2 - containerRect.left) / zoom;
-            startY = (rect.bottom - containerRect.top) / zoom;
-            break;
-        case 'left':
-            startX = (rect.left - containerRect.left) / zoom;
-            startY = (rect.top + rect.height / 2 - containerRect.top) / zoom;
-            break;
-        case 'right':
-            startX = (rect.right - containerRect.left) / zoom;
-            startY = (rect.top + rect.height / 2 - containerRect.top) / zoom;
-            break;
+      case 'top':
+        startX = relativeLeft + nodeRect.width / (2 * zoom);
+        startY = relativeTop;
+        break;
+      case 'bottom':
+        startX = relativeLeft + nodeRect.width / (2 * zoom);
+        startY = relativeTop + nodeRect.height / zoom;
+        break;
+      case 'left':
+        startX = relativeLeft;
+        startY = relativeTop + nodeRect.height / (2 * zoom);
+        break;
+      case 'right':
+        startX = relativeLeft + nodeRect.width / zoom;
+        startY = relativeTop + nodeRect.height / (2 * zoom);
+        break;
     }
 
     startDrawingLine(personId, { x: startX, y: startY });

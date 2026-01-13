@@ -20,6 +20,6 @@ export interface FamilyTreeData {
 }
 
 export interface TreeNode extends Person {
-  spouses: Person[];
-  children: TreeNode[];
+  spouses?: Person[];
+  children?: TreeNode[];
 }

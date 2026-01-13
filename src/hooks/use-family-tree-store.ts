@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { FamilyTreeData, Person } from "@/lib/types";
+import type { FamilyTreeData, Person, Relationship } from "@/lib/types";
 import { v4 as uuidv4 } from "uuid";
 import { sampleFamilyTree } from "@/lib/sample-data";
 
@@ -33,6 +33,8 @@ interface FamilyTreeState {
   startDrawingLine: (startNodeId: string, start: { x: number; y: number }) => void;
   updateDrawingLine: (end: { x: number; y: number }) => void;
   endDrawingLine: (endNodeId?: string) => void;
+  clearRelationships: () => void;
+  addRelationship: (relationship: Relationship) => void;
 }
 
 export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
@@ -91,21 +93,11 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
     let newRelationships = [...currentTree.relationships];
 
     if (relatedToId) {
-      if(isSpouse) {
-        newRelationships.push({ p1: relatedToId, p2: newPerson.id, type: 'spouse' });
-      } else {
-        const parent1Id = relatedToId;
-        newRelationships.push({ p1: parent1Id, p2: newPerson.id, type: 'parent' });
-        
-        const spouseRel = currentTree.relationships.find(r => r.type === 'spouse' && (r.p1 === parent1Id || r.p2 === parent1Id));
-        if (spouseRel) {
-          const parent2Id = spouseRel.p1 === parent1Id ? spouseRel.p2 : spouseRel.p1;
-          newRelationships.push({ p1: parent2Id, p2: newPerson.id, type: 'parent' });
-        }
-      }
+       get().addRelationship({ p1: relatedToId, p2: newPerson.id, type: isSpouse ? 'spouse' : 'parent' });
+    } else {
+       set({ familyTree: { people: newPeople, relationships: newRelationships }, sheetOpen: false, addingSpouse: false });
     }
-
-    set({ familyTree: { people: newPeople, relationships: newRelationships }, sheetOpen: false, addingSpouse: false });
+     set({ sheetOpen: false, addingSpouse: false });
   },
 
   updatePerson: (updatedPerson) => {
@@ -154,23 +146,38 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   },
 
   endDrawingLine: (endNodeId) => {
-    const { drawingLine, familyTree } = get();
+    const { drawingLine } = get();
     if (drawingLine && endNodeId && drawingLine.startNodeId !== endNodeId) {
       const newRelationship = { p1: drawingLine.startNodeId, p2: endNodeId, type: "parent" as const };
-      
-      const existing = familyTree.relationships.find(
-        (r) => (r.p1 === newRelationship.p1 && r.p2 === newRelationship.p2) || (r.p1 === newRelationship.p2 && r.p2 === newRelationship.p1)
-      );
-
-      if(!existing) {
-        set({
-          familyTree: {
-            ...familyTree,
-            relationships: [...familyTree.relationships, newRelationship],
-          },
-        });
-      }
+      get().addRelationship(newRelationship);
     }
     set({ drawingLine: null });
   },
+  
+  clearRelationships: () => {
+    set(state => ({
+        familyTree: {
+            ...state.familyTree,
+            relationships: []
+        }
+    }))
+  },
+
+  addRelationship: (relationship: Relationship) => {
+    set(state => {
+      const existing = state.familyTree.relationships.find(
+        (r) => (r.p1 === relationship.p1 && r.p2 === relationship.p2) || (r.p1 === relationship.p2 && r.p2 === relationship.p1)
+      );
+
+      if (!existing) {
+        return {
+          familyTree: {
+            ...state.familyTree,
+            relationships: [...state.familyTree.relationships, relationship],
+          },
+        };
+      }
+      return state;
+    });
+  }
 }));
