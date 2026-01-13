@@ -58,9 +58,9 @@ export const FamilyNodeCard = React.forwardRef<HTMLDivElement, FamilyNodeCardPro
       >
         <div className={cn("absolute top-0 left-0 right-0 h-1", bannerColorClass)}></div>
         
-        <Avatar className="h-20 w-20 border-2 border-white shadow-lg">
+        <Avatar className="h-16 w-16 border-2 border-white shadow-lg">
           <AvatarImage src={person.avatarUrl} alt={person.name} />
-          <AvatarFallback className="text-2xl bg-gray-100">
+          <AvatarFallback className="text-xl bg-gray-100">
             {getInitials(person.name)}
           </AvatarFallback>
         </Avatar>

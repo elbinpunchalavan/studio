@@ -68,9 +68,9 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
       
       <div className="flex items-center justify-center gap-4">
         <div className={cn("flex flex-col items-center gap-1 pt-1", isSelectable && "cursor-pointer")} onClick={(e) => handleCardClick(e, person1.id)}>
-          <Avatar className="h-20 w-20 border-2 border-white shadow-lg">
+          <Avatar className="h-16 w-16 border-2 border-white shadow-lg">
             <AvatarImage src={person1.avatarUrl} alt={person1.name} />
-            <AvatarFallback className="text-2xl bg-gray-100">
+            <AvatarFallback className="text-xl bg-gray-100">
               {getInitials(person1.name)}
             </AvatarFallback>
           </Avatar>
@@ -83,9 +83,9 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
         <Heart className="text-pink-400 shrink-0 h-6 w-6 animate-popup" />
 
         <div className={cn("flex flex-col items-center gap-1 pt-1", isSelectable && "cursor-pointer")} onClick={(e) => handleCardClick(e, person2.id)}>
-          <Avatar className="h-20 w-20 border-2 border-white shadow-lg">
+          <Avatar className="h-16 w-16 border-2 border-white shadow-lg">
             <AvatarImage src={person2.avatarUrl} alt={person2.name} />
-            <AvatarFallback className="text-2xl bg-gray-100">
+            <AvatarFallback className="text-xl bg-gray-100">
               {getInitials(person2.name)}
             </AvatarFallback>
           </Avatar>
