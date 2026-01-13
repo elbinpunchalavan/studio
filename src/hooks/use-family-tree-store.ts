@@ -89,12 +89,36 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   },
 
   addPerson: (personData, relatedToId, isSpouse = false) => {
-    const newPerson: Person = { ...personData, id: uuidv4(), position: { x: 200, y: 200 } };
+    let newPosition = { x: 200, y: 200 };
+    if (relatedToId) {
+        const relatedPerson = get().familyTree.people.find(p => p.id === relatedToId);
+        if (relatedPerson?.position) {
+            newPosition = {
+                x: relatedPerson.position.x + (isSpouse ? 300 : 0),
+                y: relatedPerson.position.y + (isSpouse ? 0 : 200),
+            };
+        }
+    } else {
+        const viewport = document.querySelector('[data-radix-scroll-area-viewport]');
+        if (viewport) {
+            const { scrollLeft, scrollTop, clientWidth, clientHeight } = viewport;
+            const zoom = parseFloat(document.querySelector('[data-container-id="family-tree-container"]')?.style.transform.replace('scale(', '').replace(')', '')) || 1;
+            newPosition = {
+                x: (scrollLeft + clientWidth / 2) / zoom,
+                y: (scrollTop + clientHeight / 2) / zoom,
+            };
+        }
+    }
+    
+    const newPerson: Person = { ...personData, id: uuidv4(), position: newPosition };
     
     set(state => {
       let newRelationships = state.familyTree.relationships;
       if (relatedToId && isSpouse) {
         newRelationships = [...newRelationships, { p1: relatedToId, p2: newPerson.id, type: "spouse" }];
+      } else if (relatedToId) {
+        // If not a spouse, assume it's a child relationship
+        newRelationships = [...newRelationships, { p1: relatedToId, p2: newPerson.id, type: "parent" }];
       }
       
       const newFamilyTree = {
