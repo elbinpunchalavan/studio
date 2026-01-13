@@ -84,7 +84,10 @@ export function FamilyTreeView() {
   const [zoom, setZoom] = useState(1);
   const [isDrawingMode, setIsDrawingMode] = useState(false);
   const [isDraggingMode, setIsDraggingMode] = useState(false);
+  const [panning, setPanning] = useState(false);
+  const [lastPanPoint, setLastPanPoint] = useState<Point | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [lineCoords, setLineCoords] = useState<any[]>([]);
 
   const sensors = useSensors(
@@ -129,12 +132,34 @@ export function FamilyTreeView() {
     return null;
   }
 
+  const handleMouseDown = (e: MouseEvent) => {
+    if (isDrawingMode || isDraggingMode) return;
+
+    // Only pan if clicking on the background, not on a node.
+    if ((e.target as HTMLElement).closest('[data-container-id="family-tree-container"]')) {
+      setPanning(true);
+      setLastPanPoint({ x: e.clientX, y: e.clientY });
+    }
+  };
+
+
   const handleMouseMove = (e: MouseEvent) => {
     if (drawingLine) {
       const point = getContainerCoords(e);
       if (point) {
         updateDrawingLine(point);
       }
+      return;
+    }
+    
+    if (panning && lastPanPoint && scrollAreaRef.current) {
+      const dx = e.clientX - lastPanPoint.x;
+      const dy = e.clientY - lastPanPoint.y;
+
+      scrollAreaRef.current.scrollLeft -= dx;
+      scrollAreaRef.current.scrollTop -= dy;
+
+      setLastPanPoint({ x: e.clientX, y: e.clientY });
     }
   };
 
@@ -143,6 +168,11 @@ export function FamilyTreeView() {
       const target = e.target as HTMLElement;
       const endNodeId = target.closest('[data-person-id]')?.getAttribute('data-person-id') || undefined;
       endDrawingLine(endNodeId);
+    }
+    
+    if (panning) {
+      setPanning(false);
+      setLastPanPoint(null);
     }
   };
 
@@ -294,6 +324,11 @@ export function FamilyTreeView() {
       </div>
     );
   }
+  
+  const viewportRef = (node: HTMLDivElement) => {
+    scrollAreaRef.current = node;
+  };
+
 
   return (
     <DndContext 
@@ -301,7 +336,7 @@ export function FamilyTreeView() {
       onDragEnd={handleDragEnd} 
       collisionDetection={closestCenter}
     >
-      <div className="relative h-full w-full" onMouseMove={handleMouseMove} onMouseUp={handleMouseUp}>
+      <div className="relative h-full w-full" onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseDown={handleMouseDown}>
         <div className="absolute top-4 right-4 z-10 flex gap-2">
           <Button size="icon" variant={isDraggingMode ? "secondary" : "outline"} onClick={toggleDraggingMode} title="Toggle drag mode">
             <Move />
@@ -319,13 +354,15 @@ export function FamilyTreeView() {
             <ZoomIn />
           </Button>
         </div>
-        <ScrollArea className="h-full w-full">
+        <ScrollArea className="h-full w-full" viewportRef={viewportRef}>
           <div 
             ref={containerRef}
             data-container-id="family-tree-container"
             className={cn(
               "p-8 relative transition-transform duration-300",
-              isDraggingMode && "grid-background"
+              isDraggingMode && "grid-background",
+              !isDrawingMode && !isDraggingMode && "cursor-grab",
+              panning && "cursor-grabbing"
             )}
             style={{ transform: `scale(${zoom})`, transformOrigin: '0 0', width: '200vw', height: '200vh' }}
           >
