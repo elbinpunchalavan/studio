@@ -28,19 +28,8 @@ function Node({ node, isRoot }: { node: TreeNode; isRoot: boolean }) {
       {/* Children */}
       {hasChildren && (
         <div className="flex justify-center relative mt-12">
-          {/* Vertical line from parent */}
-          <div className="absolute bottom-full left-1/2 w-0.5 h-12 bg-gray-300"></div>
-
-          {node.children.map((child, index) => (
+          {node.children.map((child) => (
             <div key={child.id} className="flex flex-col items-center px-4 relative">
-               {/* Horizontal line */}
-              <div className="absolute bottom-full h-0.5 bg-gray-300" style={{
-                left: index === 0 ? '50%' : '0%',
-                right: index === node.children.length - 1 ? '50%' : '0%',
-                width: node.children.length === 1 ? '0' : '100%'
-              }}></div>
-               {/* Vertical line to child */}
-               <div className="absolute bottom-full left-1/2 w-0.5 h-6 bg-gray-300"></div>
               <Node node={child} isRoot={false} />
             </div>
           ))}
