@@ -19,11 +19,12 @@ import {
   useDraggable,
 } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
+import { cn } from "@/lib/utils";
 
 type Point = { x: number; y: number };
 
 function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDrawing: boolean, isDragging: boolean }) {
-  const { familyTree, updateNodePosition } = useFamilyTreeStore();
+  const { familyTree } = useFamilyTreeStore();
   const {attributes, listeners, setNodeRef, transform} = useDraggable({
     id: node.id,
     disabled: !isDragging,
@@ -203,9 +204,8 @@ export function FamilyTreeView() {
 
             if (dx === 0 && dy === 0) return selfCenter;
             
-             // angle of the line
-            const angle = Math.atan2(dy, dx);
-            const tanAngle = Math.tan(angle);
+            // angle of the line
+            const tanAngle = Math.tan(Math.atan2(dy, dx));
 
             const halfWidth = rect.width / 2;
             const halfHeight = rect.height / 2;
@@ -306,7 +306,10 @@ export function FamilyTreeView() {
           <div 
             ref={containerRef}
             data-container-id="family-tree-container"
-            className="p-8 relative transition-transform duration-300"
+            className={cn(
+              "p-8 relative transition-transform duration-300",
+              isDraggingMode && "grid-background"
+            )}
             style={{ transform: `scale(${zoom})`, transformOrigin: '0 0', width: '200vw', height: '200vh' }}
           >
             <div className="relative w-full h-full">
