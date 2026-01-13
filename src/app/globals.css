@@ -70,8 +70,8 @@
   .grid-background::after {
     content: '';
     position: absolute;
-    z-index: -1;
-    background-color: hsl(var(--border) / 0.5);
+    z-index: 1; /* To appear above the grid but below the cards */
+    background-color: hsl(var(--primary) / 0.3);
   }
 
   .grid-background::before {
