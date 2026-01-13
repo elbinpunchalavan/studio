@@ -87,17 +87,19 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
 
   addPerson: (personData, relatedToId, isSpouse = false) => {
     const newPerson: Person = { ...personData, id: uuidv4() };
-    const currentTree = get().familyTree;
-
-    const newPeople = [...currentTree.people, newPerson];
-    let newRelationships = [...currentTree.relationships];
+    
+    set(state => ({
+      familyTree: {
+        ...state.familyTree,
+        people: [...state.familyTree.people, newPerson]
+      }
+    }));
 
     if (relatedToId) {
        get().addRelationship({ p1: relatedToId, p2: newPerson.id, type: isSpouse ? 'spouse' : 'parent' });
-    } else {
-       set({ familyTree: { people: newPeople, relationships: newRelationships }, sheetOpen: false, addingSpouse: false });
     }
-     set({ sheetOpen: false, addingSpouse: false });
+    
+    set({ sheetOpen: false, addingSpouse: false });
   },
 
   updatePerson: (updatedPerson) => {
