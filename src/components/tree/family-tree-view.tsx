@@ -188,21 +188,23 @@ export function FamilyTreeView() {
     const node = treeView.find(n => n.id === nodeId);
   
     if (node && node.position) {
-      const nodeWidth = active.rect.current.initial?.width ?? 0;
       const nodeHeight = active.rect.current.initial?.height ?? 0;
-      const columnWidth = 140; // 4 * 35px grid cells
+      const gridX = 35;
       const gridY = 40;
   
-      // The node's new top-left position
+      // The node's new top-left position after drag
       const newX = node.position.x + delta.x;
       const newY = node.position.y + delta.y;
   
-      // Find the center of the grid cell to snap to
-      const snappedGridX = Math.floor(newX / columnWidth) * columnWidth + columnWidth / 2;
-      const snappedGridY = Math.floor(newY / gridY) * gridY + gridY / 2;
+      // The point we want to snap is the vertical center of the card's left edge
+      const anchorY = newY + nodeHeight / 2;
   
-      // Calculate the top-left position to center the node in the grid cell
-      const finalX = snappedGridX - nodeWidth / 2;
+      // Find the nearest grid intersection point to snap to
+      const snappedGridX = Math.round(newX / gridX) * gridX;
+      const snappedGridY = Math.round(anchorY / gridY) * gridY;
+  
+      // Calculate the final top-left position for the node
+      const finalX = snappedGridX;
       const finalY = snappedGridY - nodeHeight / 2;
   
       const newPosition = {
