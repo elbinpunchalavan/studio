@@ -374,7 +374,7 @@ export function FamilyTreeView() {
                   key={line.id}
                   points={line.points}
                   fill="none"
-                  stroke="hsl(var(--border))"
+                  stroke="hsl(var(--muted-foreground))"
                   strokeWidth="2"
                 />
               ))}
@@ -393,3 +393,5 @@ export function FamilyTreeView() {
     </DndContext>
   );
 }
+
+    
