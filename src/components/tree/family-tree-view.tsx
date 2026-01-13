@@ -190,28 +190,43 @@ export function FamilyTreeView() {
             const selfCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
             const dx = otherCenter.x - selfCenter.x;
             const dy = otherCenter.y - selfCenter.y;
+            
+            if (dx === 0 && dy === 0) return selfCenter;
+
+            const halfWidth = rect.width / 2;
+            const halfHeight = rect.height / 2;
+            
+            const slope = Math.abs(dy / dx);
+            const rectSlope = halfHeight / halfWidth;
+
+            let x_intersect: number, y_intersect: number;
+            
+            if (slope < rectSlope) {
+                // Intersects with left or right edge
+                x_intersect = selfCenter.x + (dx > 0 ? halfWidth : -halfWidth);
+                y_intersect = selfCenter.y + tanAngle * (x_intersect - selfCenter.x);
+            } else {
+                // Intersects with top or bottom edge
+                y_intersect = selfCenter.y + (dy > 0 ? halfHeight : -halfHeight);
+                x_intersect = selfCenter.x + (y_intersect - selfCenter.y) / tanAngle;
+            }
 
             // angle of the line
             const angle = Math.atan2(dy, dx);
-            
-            // half width and half height of the rectangle
-            const halfWidth = rect.width / 2;
-            const halfHeight = rect.height / 2;
 
-            // Calculate the intersection point
             const tanAngle = Math.tan(angle);
-            const edgeY = halfHeight * Math.sign(dy);
-            const edgeX = (halfHeight / Math.abs(tanAngle)) * Math.sign(dx);
+            let x, y;
 
-            if (Math.abs(edgeX) < halfWidth) {
-                // We're intersecting the top or bottom edge
-                return { x: selfCenter.x + edgeX, y: selfCenter.y + edgeY };
-            } else {
-                // We're intersecting the left or right edge
-                const edgeX2 = halfWidth * Math.sign(dx);
-                const edgeY2 = halfWidth * Math.abs(tanAngle) * Math.sign(dy);
-                return { x: selfCenter.x + edgeX2, y: selfCenter.y + edgeY2 };
+            // Top or bottom
+            if (Math.abs(dy) * halfWidth > Math.abs(dx) * halfHeight) {
+                y = selfCenter.y + Math.sign(dy) * halfHeight;
+                x = selfCenter.x + (y - selfCenter.y) / tanAngle;
+            } else { // Left or right
+                x = selfCenter.x + Math.sign(dx) * halfWidth;
+                y = selfCenter.y + tanAngle * (x - selfCenter.x);
             }
+
+            return { x, y };
         };
 
         const p1 = getIntersectionPoint(relRect1, center2);
