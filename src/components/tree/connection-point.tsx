@@ -63,8 +63,7 @@ export function ConnectionPoint({ personId, side }: ConnectionPointProps) {
       data-person-id={personId}
       className={cn(
         "absolute w-3 h-3 rounded-full bg-primary/50 cursor-pointer hover:bg-primary transition-colors",
-        positionClasses[side],
-        { 'pointer-events-none': !!drawingLine }
+        positionClasses[side]
       )}
       onMouseDown={handleMouseDown}
     />
