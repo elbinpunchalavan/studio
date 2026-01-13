@@ -8,7 +8,6 @@ import { FamilyNodeCard } from "./family-node-card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Button } from "../ui/button";
 import { Pencil, ZoomIn, ZoomOut, Trash2, PlusCircle, Move } from "lucide-react";
-import { FamilyNodeSpouseCard } from "./family-node-spouse-card";
 import {
   DndContext,
   closestCenter,
@@ -25,11 +24,10 @@ import { cn } from "@/lib/utils";
 type Point = { x: number; y: number };
 
 function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDrawing: boolean, isDragging: boolean }) {
-  const { familyTree } = useFamilyTreeStore();
   const {attributes, listeners, setNodeRef, transform} = useDraggable({
     id: node.id,
     data: {
-        width: node.spouses && node.spouses.length > 0 ? 280 : 140,
+        width: 140, // standard card width
         height: 160
     },
     disabled: !isDragging,
@@ -38,17 +36,6 @@ function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDraw
   const style = transform ? {
     transform: CSS.Translate.toString(transform),
   } : {};
-
-  const spouseRel = familyTree.relationships.find(r => r.type === 'spouse' && (r.p1 === node.id || r.p2 === node.id));
-
-  // Don't render the spouse again if they are already part of a spouse card
-  if (spouseRel) {
-      const spouseId = spouseRel.p1 === node.id ? spouseRel.p2 : spouseRel.p1;
-      // To avoid double rendering, we only render the spouse card for the person with the "smaller" ID
-      if (node.id > spouseId) {
-        return null;
-      }
-  }
 
   return (
     <div
@@ -62,11 +49,7 @@ function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDraw
     >
       <div {...listeners} {...attributes} className="relative flex flex-col items-center">
         <div className="flex items-center">
-          {node.spouses && node.spouses.length > 0 ? (
-            <FamilyNodeSpouseCard person={node} spouses={node.spouses} isDrawing={isDrawing} isDragging={isDragging} />
-          ) : (
             <FamilyNodeCard person={node} isDrawing={isDrawing} isDragging={isDragging} />
-          )}
         </div>
       </div>
     </div>
@@ -443,3 +426,6 @@ export function FamilyTreeView() {
 
     
 
+
+
+    

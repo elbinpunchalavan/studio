@@ -36,8 +36,6 @@ interface FamilyTreeState {
   endDrawingLine: (endNodeId?: string) => void;
   clearRelationships: () => void;
   addRelationship: (relationship: Relationship) => void;
-  confirmRelationship: (type: 'spouse' | 'parent') => void;
-  cancelRelationship: () => void;
   updateNodePosition: (nodeId: string, position: { x: number; y: number }) => void;
 }
 
@@ -90,12 +88,15 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
 
   addPerson: (personData, relatedToId, isSpouse = false) => {
     let newPosition = { x: 200, y: 200 };
+    const CARD_WIDTH = 140;
+    const SPOUSE_SPACING = 200; // Horizontal spacing for spouse
+
     if (relatedToId) {
-        const relatedPerson = get().familyTree.people.find(p => p.id === relatedToId);
-        if (relatedPerson?.position) {
+        const relatedPersonNode = get().treeView.find(p => p.id === relatedToId);
+        if (relatedPersonNode?.position) {
             newPosition = {
-                x: relatedPerson.position.x + (isSpouse ? 300 : 0),
-                y: relatedPerson.position.y + (isSpouse ? 0 : 200),
+                x: relatedPersonNode.position.x + (isSpouse ? SPOUSE_SPACING : 0),
+                y: relatedPersonNode.position.y + (isSpouse ? 0 : 200),
             };
         }
     } else {
@@ -104,7 +105,7 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
             const { scrollLeft, scrollTop, clientWidth, clientHeight } = viewport;
             const zoom = parseFloat(document.querySelector('[data-container-id="family-tree-container"]')?.style.transform.replace('scale(', '').replace(')', '')) || 1;
             newPosition = {
-                x: (scrollLeft + clientWidth / 2) / zoom,
+                x: (scrollLeft + clientWidth / 2) / zoom - CARD_WIDTH / 2,
                 y: (scrollTop + clientHeight / 2) / zoom,
             };
         }
@@ -114,11 +115,15 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
     
     set(state => {
       let newRelationships = state.familyTree.relationships;
-      if (relatedToId && isSpouse) {
-        newRelationships = [...newRelationships, { p1: relatedToId, p2: newPerson.id, type: "spouse" }];
-      } else if (relatedToId) {
-        // If not a spouse, assume it's a child relationship
-        newRelationships = [...newRelationships, { p1: relatedToId, p2: newPerson.id, type: "parent" }];
+      if (relatedToId) {
+        const relationshipType = isSpouse ? "spouse" : "parent";
+        // For parent, p1 is parent of p2.
+        const p1 = isSpouse ? relatedToId : relatedToId;
+        const p2 = newPerson.id;
+
+        const newRel = isSpouse ? { p1, p2, type: relationshipType } : {p1, p2, type: relationshipType};
+
+        newRelationships = [...newRelationships, newRel];
       }
       
       const newFamilyTree = {
@@ -161,9 +166,9 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
       const newTree: FamilyTreeData = JSON.parse(jsonString);
       if (Array.isArray(newTree.people) && Array.isArray(newTree.relationships)) {
         // Ensure all people have a position
-        const positionedPeople = newTree.people.map(p => ({
+        const positionedPeople = newTree.people.map((p, index) => ({
           ...p,
-          position: p.position || { x: Math.random() * 800, y: Math.random() * 600 }
+          position: p.position || { x: (index % 5) * 200, y: Math.floor(index / 5) * 200 }
         }));
         const positionedTree = { ...newTree, people: positionedPeople };
         set({ familyTree: positionedTree, treeView: updateTreeView(positionedTree), sheetOpen: false, selectedMemberId: null });
@@ -189,6 +194,7 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   endDrawingLine: (endNodeId) => {
     const { drawingLine, addRelationship } = get();
     if (drawingLine && endNodeId && drawingLine.startNodeId !== endNodeId) {
+      // Default to p1 being parent of p2
       addRelationship({ p1: drawingLine.startNodeId, p2: endNodeId, type: "parent" });
     }
     set({ drawingLine: null });
@@ -221,23 +227,6 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
     });
   },
 
-  confirmRelationship: (type) => {
-    const { pendingRelationship, addRelationship } = get();
-    if (pendingRelationship) {
-        if(type === 'parent') {
-            // By default, let's assume p1 is the parent of p2
-            addRelationship({ ...pendingRelationship, type });
-        } else {
-            addRelationship({ ...pendingRelationship, type });
-        }
-    }
-    set({ pendingRelationship: null });
-  },
-  
-  cancelRelationship: () => {
-    set({ pendingRelationship: null });
-  },
-
   updateNodePosition: (nodeId: string, position: { x: number; y: number }) => {
     set(state => {
       const newFamilyTree = {
@@ -250,3 +239,5 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
     });
   },
 }));
+
+    
