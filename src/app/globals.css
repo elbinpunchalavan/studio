@@ -4,24 +4,24 @@
 
 @layer base {
   :root {
-    --background: 220 13% 18%; /* Dark Slate Blue/Gray */
-    --foreground: 210 20% 98%; /* Almost White (Silver) */
-    --card: 220 13% 22%;
-    --card-foreground: 210 20% 98%;
-    --popover: 220 13% 18%;
-    --popover-foreground: 210 20% 98%;
+    --background: 0 0% 100%; /* White */
+    --foreground: 220 13% 18%; /* Dark Slate Blue/Gray */
+    --card: 0 0% 98%;
+    --card-foreground: 220 13% 18%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 13% 18%;
     --primary: 217 91% 60%; /* Vibrant Blue */
     --primary-foreground: 210 20% 98%;
-    --secondary: 220 10% 35%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 220 10% 30%;
-    --muted-foreground: 220 10% 65%;
-    --accent: 210 100% 75%; /* Light, bright blue as accent */
-    --accent-foreground: 220 15% 15%;
-    --destructive: 0 62.8% 30.6%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 220 13% 18%;
+    --muted: 220 14% 90%;
+    --muted-foreground: 220 9% 45%;
+    --accent: 220 14% 96%;
+    --accent-foreground: 220 13% 18%;
+    --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 220 13% 31%;
-    --input: 220 13% 31%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
     --ring: 217 91% 60%;
     --radius: 0.5rem;
   }
