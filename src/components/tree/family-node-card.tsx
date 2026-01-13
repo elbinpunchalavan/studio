@@ -21,7 +21,9 @@ export const FamilyNodeCard = React.forwardRef<HTMLDivElement, FamilyNodeCardPro
 
     const handleCardClick = (e: React.MouseEvent) => {
       e.stopPropagation();
-      viewMember(person.id);
+      if (!isDrawing && !isDragging) {
+        viewMember(person.id);
+      }
     };
 
     const getInitials = (name: string) => {
@@ -41,6 +43,8 @@ export const FamilyNodeCard = React.forwardRef<HTMLDivElement, FamilyNodeCardPro
         : person.gender === "female"
         ? "bg-pink-400"
         : "bg-gray-400";
+        
+    const isSelectable = !isDragging && !isDrawing;
 
     return (
       <div
@@ -48,9 +52,9 @@ export const FamilyNodeCard = React.forwardRef<HTMLDivElement, FamilyNodeCardPro
         id={`person-${person.id}`}
         className={cn(
           "w-36 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-4 pb-3 group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
-          isDragging ? "cursor-grab" : "cursor-pointer"
+          isDragging ? "cursor-grab" : isSelectable ? "cursor-pointer" : "cursor-default"
         )}
-        onClick={isDragging ? undefined : handleCardClick}
+        onClick={handleCardClick}
       >
         <div className={cn("absolute top-0 left-0 right-0 h-1", bannerColorClass)}></div>
         

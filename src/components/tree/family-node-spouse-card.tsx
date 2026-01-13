@@ -36,7 +36,9 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
 
   const handleCardClick = (e: React.MouseEvent, personId: string) => {
     e.stopPropagation();
-    viewMember(personId);
+    if (!isDrawing && !isDragging) {
+      viewMember(personId);
+    }
   };
   
   const person1 = person.gender === 'male' || (person.gender !== 'female' && spouse.gender === 'female') ? person : spouse;
@@ -47,6 +49,8 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
 
   const person1BannerColor = person1.gender === 'male' ? 'bg-blue-400' : person1.gender === 'female' ? 'bg-pink-400' : 'bg-gray-400';
   const person2BannerColor = person2.gender === 'male' ? 'bg-blue-400' : person2.gender === 'female' ? 'bg-pink-400' : 'bg-gray-400';
+  
+  const isSelectable = !isDragging && !isDrawing;
 
   return (
     <div
@@ -63,7 +67,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
       </div>
       
       <div className="flex items-center justify-center gap-2">
-        <div className="flex flex-col items-center gap-1 cursor-pointer pt-1" onClick={(e) => handleCardClick(e, person1.id)}>
+        <div className={cn("flex flex-col items-center gap-1 pt-1", isSelectable && "cursor-pointer")} onClick={(e) => handleCardClick(e, person1.id)}>
           <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
             <AvatarImage src={person1.avatarUrl} alt={person1.name} />
             <AvatarFallback className="text-lg bg-gray-100">
@@ -78,7 +82,7 @@ export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeS
 
         <Heart className="text-pink-400 shrink-0 h-5 w-5 animate-popup" />
 
-        <div className="flex flex-col items-center gap-1 cursor-pointer pt-1" onClick={(e) => handleCardClick(e, person2.id)}>
+        <div className={cn("flex flex-col items-center gap-1 pt-1", isSelectable && "cursor-pointer")} onClick={(e) => handleCardClick(e, person2.id)}>
           <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
             <AvatarImage src={person2.avatarUrl} alt={person2.name} />
             <AvatarFallback className="text-lg bg-gray-100">
