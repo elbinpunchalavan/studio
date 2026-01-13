@@ -152,7 +152,7 @@ export function FamilyTreeView() {
     const nodeId = active.id as string;
     const node = treeView.find(n => n.id === nodeId);
     if (node && node.position) {
-      const gridX = 36;
+      const gridX = 40;
       const gridY = 40;
       const newX = node.position.x + delta.x;
       const newY = node.position.y + delta.y;
