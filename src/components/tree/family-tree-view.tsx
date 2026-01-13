@@ -247,7 +247,7 @@ export function FamilyTreeView() {
         let p1, p2, p3, p4;
 
         if (rel.type === 'spouse') {
-          // Horizontal line for spouses
+          // Horizontal line for spouses - this logic might need refinement for better visuals
            p1 = { x: relRect1.left + relRect1.width / 2, y: relRect1.top > relRect2.top ? relRect1.top : relRect1.bottom };
            p4 = { x: relRect2.left + relRect2.width / 2, y: relRect2.top > relRect1.top ? relRect2.top : relRect2.bottom };
            const midY = center1.y + (center2.y - center1.y) / 2;
@@ -321,16 +321,8 @@ export function FamilyTreeView() {
   const getDrawingLinePoints = () => {
     if (!drawingLine) return "";
     const { start, end } = drawingLine;
-    const midX = (start.x + end.x) / 2;
-    const midY = (start.y + end.y) / 2;
-    
-    if (Math.abs(start.x - end.x) > Math.abs(start.y - end.y)) {
-      // Horizontal preference
-      return `${start.x},${start.y} ${midX},${start.y} ${midX},${end.y} ${end.x},${end.y}`;
-    } else {
-      // Vertical preference
-      return `${start.x},${start.y} ${start.x},${midY} ${end.x},${midY} ${end.x},${end.y}`;
-    }
+    const midY = start.y + (end.y - start.y)/2;
+    return `${start.x},${start.y} ${start.x},${midY} ${end.x},${midY} ${end.x},${end.y}`;
   };
 
 
@@ -382,7 +374,7 @@ export function FamilyTreeView() {
                   key={line.id}
                   points={line.points}
                   fill="none"
-                  stroke="hsl(var(--muted-foreground))"
+                  stroke="hsl(var(--border))"
                   strokeWidth="2"
                 />
               ))}
@@ -401,5 +393,3 @@ export function FamilyTreeView() {
     </DndContext>
   );
 }
-
-    
