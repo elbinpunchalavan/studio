@@ -152,8 +152,8 @@ export function FamilyTreeView() {
     const nodeId = active.id as string;
     const node = treeView.find(n => n.id === nodeId);
     if (node && node.position) {
-      const gridX = 72;
-      const gridY = 80;
+      const gridX = 36;
+      const gridY = 40;
       const newX = node.position.x + delta.x;
       const newY = node.position.y + delta.y;
 
@@ -211,8 +211,7 @@ export function FamilyTreeView() {
             
             const halfWidth = rect.width / 2;
             const halfHeight = rect.height / 2;
-
-            // angle of the line
+            
             const tanAngle = Math.abs(dy / dx);
             const rectTan = halfHeight / halfWidth;
 
