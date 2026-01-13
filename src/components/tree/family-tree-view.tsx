@@ -156,7 +156,7 @@ export function FamilyTreeView() {
     if (node && node.position) {
       const nodeWidth = active.rect.current.initial?.width ?? 0;
       const nodeHeight = active.rect.current.initial?.height ?? 0;
-      const gridX = 70;
+      const columnWidth = 280; // 4 * 70px grid cells
       const gridY = 80;
   
       // The node's new top-left position
@@ -164,7 +164,7 @@ export function FamilyTreeView() {
       const newY = node.position.y + delta.y;
   
       // Find the center of the grid cell to snap to
-      const snappedGridX = Math.floor(newX / gridX) * gridX + gridX / 2;
+      const snappedGridX = Math.floor(newX / columnWidth) * columnWidth + columnWidth / 2;
       const snappedGridY = Math.floor(newY / gridY) * gridY + gridY / 2;
   
       // Calculate the top-left position to center the node in the grid cell
@@ -364,8 +364,3 @@ export function FamilyTreeView() {
     </DndContext>
   );
 }
-
-    
-
-    
-
