@@ -171,30 +171,23 @@ export function FamilyTreeView() {
     const node = treeView.find(n => n.id === nodeId);
   
     if (node && node.position) {
-      const cardWidth = 140; // w-[8.75rem] from FamilyNodeCard which is 140px
-      const cardHeight = 160; // h-40 from FamilyNodeCard which is 160px
-      const gridX = 35;
+      const cardWidth = 140; // w-[8.75rem]
+      const cardGap = 20;
+      const snapWidth = cardWidth + cardGap;
       const gridY = 40;
   
-      // The node's new top-left position after drag
       const newX = node.position.x + delta.x;
       const newY = node.position.y + delta.y;
   
-      // Calculate the center of the card
-      const centerX = newX + cardWidth / 2;
-      const centerY = newY + cardHeight / 2;
-  
-      // Find the nearest grid intersection
-      const snappedCenterX = Math.round(centerX / gridX) * gridX;
-      const snappedCenterY = Math.round(centerY / gridY) * gridY;
-  
-      // Calculate the new top-left position to align the center
-      const finalX = snappedCenterX - cardWidth / 2;
-      const finalY = snappedCenterY - cardHeight / 2;
+      // Snap horizontally in increments of card width + gap
+      const snappedX = Math.round(newX / snapWidth) * snapWidth;
+      
+      // Snap vertically to the grid
+      const snappedY = Math.round(newY / gridY) * gridY;
   
       const newPosition = {
-        x: finalX,
-        y: finalY,
+        x: snappedX,
+        y: snappedY,
       };
   
       updateNodePosition(nodeId, newPosition);
@@ -397,5 +390,3 @@ export function FamilyTreeView() {
     </DndContext>
   );
 }
-
-    
