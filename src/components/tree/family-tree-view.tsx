@@ -6,7 +6,7 @@ import type { TreeNode } from "@/lib/types";
 import { FamilyNodeCard } from "./family-node-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "../ui/button";
-import { Pencil, ZoomIn, ZoomOut, Trash2 } from "lucide-react";
+import { Pencil, ZoomIn, ZoomOut, Trash2, PlusCircle } from "lucide-react";
 import { FamilyNodeSpouseCard } from "./family-node-spouse-card";
 
 type Point = { x: number; y: number };
@@ -39,13 +39,14 @@ function Node({ node, isDrawing }: { node: TreeNode; isDrawing: boolean }) {
 
 
 export function FamilyTreeView() {
-  const { treeView, familyTree, drawingLine, updateDrawingLine, endDrawingLine, clearRelationships } = useFamilyTreeStore((state) => ({
+  const { treeView, familyTree, drawingLine, updateDrawingLine, endDrawingLine, clearRelationships, openAddMember } = useFamilyTreeStore((state) => ({
     treeView: state.treeView,
     familyTree: state.familyTree,
     drawingLine: state.drawingLine,
     updateDrawingLine: state.updateDrawingLine,
     endDrawingLine: state.endDrawingLine,
     clearRelationships: state.clearRelationships,
+    openAddMember: state.openAddMember,
   }));
 
   const [zoom, setZoom] = useState(1);
@@ -137,8 +138,12 @@ export function FamilyTreeView() {
 
   if (familyTree.people.length === 0) {
     return (
-      <div className="flex items-center justify-center h-full text-muted-foreground">
-        <p>Your family tree is empty. Add a member to get started.</p>
+      <div className="flex flex-col items-center justify-center h-full text-center">
+        <p className="text-muted-foreground mb-4">Your family tree is empty. Get started by adding the first member.</p>
+        <Button onClick={() => openAddMember()}>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Add First Member
+        </Button>
       </div>
     );
   }
