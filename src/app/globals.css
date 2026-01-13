@@ -65,4 +65,28 @@
       linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px);
     background-size: 36px 40px;
   }
+  
+  .grid-background::before,
+  .grid-background::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    background-color: hsl(var(--border) / 0.5);
+  }
+
+  .grid-background::before {
+    left: 50%;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    transform: translateX(-50%);
+  }
+
+  .grid-background::after {
+    top: 50%;
+    left: 0;
+    height: 2px;
+    width: 100%;
+    transform: translateY(-50%);
+  }
 }
