@@ -155,12 +155,13 @@ export function FamilyTreeView() {
     const nodeId = active.id as string;
     const node = treeView.find(n => n.id === nodeId);
     if (node && node.position) {
-      const gridSize = 40;
+      const gridX = 36;
+      const gridY = 40;
       const newX = node.position.x + delta.x / zoom;
       const newY = node.position.y + delta.y / zoom;
 
-      const snappedX = Math.round(newX / gridSize) * gridSize;
-      const snappedY = Math.round(newY / gridSize) * gridSize;
+      const snappedX = Math.round(newX / gridX) * gridX;
+      const snappedY = Math.round(newY / gridY) * gridY;
 
       const newPosition = {
         x: snappedX,
@@ -208,20 +209,25 @@ export function FamilyTreeView() {
             const selfCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
             const dx = otherCenter.x - selfCenter.x;
             const dy = otherCenter.y - selfCenter.y;
+
+            if (dx === 0 && dy === 0) return selfCenter;
             
+            const halfWidth = rect.width / 2;
+            const halfHeight = rect.height / 2;
+
             // angle of the line
             const tanAngle = Math.abs(dy / dx);
-            const rectTan = rect.height / rect.width;
+            const rectTan = halfHeight / halfWidth;
 
             let x_intersect, y_intersect;
 
             if (tanAngle < rectTan) {
                 // Intersects with left or right edge
-                 x_intersect = selfCenter.x + (dx > 0 ? rect.width / 2 : -rect.width / 2);
+                 x_intersect = selfCenter.x + (dx > 0 ? halfWidth : -halfWidth);
                  y_intersect = selfCenter.y + (x_intersect - selfCenter.x) * (dy/dx);
             } else {
                 // Intersects with top or bottom edge
-                y_intersect = selfCenter.y + (dy > 0 ? rect.height / 2 : -rect.height / 2);
+                y_intersect = selfCenter.y + (dy > 0 ? halfHeight : -halfHeight);
                 x_intersect = selfCenter.x + (y_intersect - selfCenter.y) / (dy/dx);
             }
             
