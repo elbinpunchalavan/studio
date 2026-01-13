@@ -1,3 +1,4 @@
+
 "use client";
 
 import { create } from "zustand";
@@ -155,7 +156,24 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   },
 
   updateDrawingLine: (end) => {
-    set((state) => (state.drawingLine ? { drawingLine: { ...state.drawingLine, end } } : {}));
+    set((state) => {
+      if (!state.drawingLine) return {};
+
+      const { start } = state.drawingLine;
+      const dx = Math.abs(end.x - start.x);
+      const dy = Math.abs(end.y - start.y);
+
+      let newEnd = { ...end };
+      if (dx > dy) {
+        // Snap to horizontal
+        newEnd.y = start.y;
+      } else {
+        // Snap to vertical
+        newEnd.x = start.x;
+      }
+      
+      return { drawingLine: { ...state.drawingLine, end: newEnd } };
+    });
   },
 
   endDrawingLine: (endNodeId) => {
