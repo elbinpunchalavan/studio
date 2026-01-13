@@ -51,23 +51,23 @@ export const FamilyNodeCard = React.forwardRef<HTMLDivElement, FamilyNodeCardPro
         ref={ref}
         id={`person-${person.id}`}
         className={cn(
-          "w-30 h-30 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-3 pb-2 group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
+          "w-40 h-40 rounded-xl bg-card shadow-md relative flex flex-col items-center justify-start pt-3 pb-2 group transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent",
           isDragging ? "cursor-grab" : isSelectable ? "cursor-pointer" : "cursor-default"
         )}
         onClick={handleCardClick}
       >
         <div className={cn("absolute top-0 left-0 right-0 h-1", bannerColorClass)}></div>
         
-        <Avatar className="h-16 w-16 border-2 border-white shadow-lg">
+        <Avatar className="h-20 w-20 border-2 border-white shadow-lg">
           <AvatarImage src={person.avatarUrl} alt={person.name} />
-          <AvatarFallback className="text-lg bg-gray-100">
+          <AvatarFallback className="text-2xl bg-gray-100">
             {getInitials(person.name)}
           </AvatarFallback>
         </Avatar>
 
         <div className="text-center mt-3">
-          <p className="font-bold text-sm text-foreground truncate w-28">{person.name}</p>
-          <p className="text-xs text-muted-foreground">{birthYear}</p>
+          <p className="font-bold text-base text-foreground truncate w-36">{person.name}</p>
+          <p className="text-sm text-muted-foreground">{birthYear}</p>
         </div>
 
         {isDrawing && (
