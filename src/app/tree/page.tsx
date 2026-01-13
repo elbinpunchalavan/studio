@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Header } from "@/components/layout/header";
 import { FamilyTreeView } from "@/components/tree/family-tree-view";
 import { MemberEditorSheet } from "@/components/sidebar/member-editor-sheet";
@@ -16,12 +16,22 @@ export default function TreePage() {
     })
   );
 
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   useEffect(() => {
     // Load sample data on initial mount
-    if (!isStoreInitialized) {
+    if (isClient && !isStoreInitialized) {
       initializeStore(sampleFamilyTree);
     }
-  }, [isStoreInitialized, initializeStore]);
+  }, [isClient, isStoreInitialized, initializeStore]);
+
+  if (!isClient) {
+    return null; // Or a loading spinner
+  }
 
   return (
     <div className="flex flex-col h-screen bg-background">

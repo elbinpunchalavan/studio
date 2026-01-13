@@ -7,6 +7,12 @@ import { sampleFamilyTree } from "@/lib/sample-data";
 
 type SheetMode = "view" | "add" | "edit";
 
+interface DrawingLine {
+  startNodeId: string;
+  start: { x: number; y: number };
+  end: { x: number; y: number };
+}
+
 interface FamilyTreeState {
   isStoreInitialized: boolean;
   familyTree: FamilyTreeData;
@@ -14,6 +20,7 @@ interface FamilyTreeState {
   sheetMode: SheetMode;
   selectedMemberId: string | null;
   addingSpouse: boolean;
+  drawingLine: DrawingLine | null;
   initializeStore: (initialData: FamilyTreeData) => void;
   setSheetOpen: (open: boolean) => void;
   viewMember: (memberId: string) => void;
@@ -23,6 +30,9 @@ interface FamilyTreeState {
   updatePerson: (person: Person) => void;
   deletePerson: (personId: string) => void;
   setTreeFromJson: (jsonString: string) => void;
+  startDrawingLine: (startNodeId: string, start: { x: number; y: number }) => void;
+  updateDrawingLine: (end: { x: number; y: number }) => void;
+  endDrawingLine: (endNodeId?: string) => void;
 }
 
 export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
@@ -32,6 +42,7 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   sheetMode: "view",
   selectedMemberId: null,
   addingSpouse: false,
+  drawingLine: null,
 
   initializeStore: (initialData) => {
     set({ familyTree: initialData, isStoreInitialized: true });
@@ -83,11 +94,9 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
       if(isSpouse) {
         newRelationships.push({ p1: relatedToId, p2: newPerson.id, type: 'spouse' });
       } else {
-        // Adding a child
         const parent1Id = relatedToId;
         newRelationships.push({ p1: parent1Id, p2: newPerson.id, type: 'parent' });
         
-        // Find spouse of the parent to add them as the other parent
         const spouseRel = currentTree.relationships.find(r => r.type === 'spouse' && (r.p1 === parent1Id || r.p2 === parent1Id));
         if (spouseRel) {
           const parent2Id = spouseRel.p1 === parent1Id ? spouseRel.p2 : spouseRel.p1;
@@ -126,7 +135,6 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   setTreeFromJson: (jsonString) => {
     try {
       const newTree: FamilyTreeData = JSON.parse(jsonString);
-      // Basic validation
       if (Array.isArray(newTree.people) && Array.isArray(newTree.relationships)) {
         set({ familyTree: newTree, sheetOpen: false, selectedMemberId: null });
       } else {
@@ -134,7 +142,35 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
       }
     } catch (error) {
       console.error("Failed to parse family tree JSON:", error);
-      // Here you might want to use a toast to show an error to the user
     }
+  },
+
+  startDrawingLine: (startNodeId, start) => {
+    set({ drawingLine: { startNodeId, start, end: start } });
+  },
+
+  updateDrawingLine: (end) => {
+    set((state) => (state.drawingLine ? { drawingLine: { ...state.drawingLine, end } } : {}));
+  },
+
+  endDrawingLine: (endNodeId) => {
+    const { drawingLine, familyTree } = get();
+    if (drawingLine && endNodeId && drawingLine.startNodeId !== endNodeId) {
+      const newRelationship = { p1: drawingLine.startNodeId, p2: endNodeId, type: "parent" as const };
+      
+      const existing = familyTree.relationships.find(
+        (r) => (r.p1 === newRelationship.p1 && r.p2 === newRelationship.p2) || (r.p1 === newRelationship.p2 && r.p2 === newRelationship.p1)
+      );
+
+      if(!existing) {
+        set({
+          familyTree: {
+            ...familyTree,
+            relationships: [...familyTree.relationships, newRelationship],
+          },
+        });
+      }
+    }
+    set({ drawingLine: null });
   },
 }));

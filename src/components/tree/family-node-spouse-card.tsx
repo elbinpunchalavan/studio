@@ -5,10 +5,13 @@ import { Heart } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useFamilyTreeStore } from "@/hooks/use-family-tree-store";
 import { cn } from "@/lib/utils";
+import { ConnectionPoint } from "./connection-point";
+import React from 'react';
 
 interface FamilyNodeSpouseCardProps {
   person: Person;
   spouses: Person[];
+  isDrawing: boolean;
 }
 
 const getInitials = (name: string) => {
@@ -20,22 +23,21 @@ const getInitials = (name: string) => {
     .toUpperCase();
 };
 
-export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardProps) {
+export const FamilyNodeSpouseCard = React.forwardRef<HTMLDivElement, FamilyNodeSpouseCardProps>(
+  ({ person, spouses, isDrawing }, ref) => {
   const { viewMember } = useFamilyTreeStore();
 
   if (spouses.length === 0) {
-    // This case should ideally not be hit if logic is correct in FamilyTreeView
     return null;
   }
 
-  const spouse = spouses[0]; // Assuming one spouse for this combined card for now
+  const spouse = spouses[0];
 
   const handleCardClick = (e: React.MouseEvent, personId: string) => {
     e.stopPropagation();
     viewMember(personId);
   };
   
-  // Ensure person1 is always male if possible for consistent ordering
   const person1 = person.gender === 'male' || (person.gender !== 'female' && spouse.gender === 'female') ? person : spouse;
   const person2 = person1.id === person.id ? spouse : person;
   
@@ -47,6 +49,8 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
 
   return (
     <div
+      ref={ref}
+      id={`person-${person.id}`}
       className={cn(
         "w-64 h-40 rounded-xl bg-card shadow-md relative flex items-center justify-center pt-3 pb-3 transition-shadow duration-300 hover:shadow-xl overflow-hidden border border-transparent"
       )}
@@ -57,7 +61,6 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
       </div>
       
       <div className="flex items-center justify-center gap-2">
-        {/* Person 1 */}
         <div className="flex flex-col items-center gap-1 cursor-pointer pt-1" onClick={(e) => handleCardClick(e, person1.id)}>
           <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
             <AvatarImage src={person1.avatarUrl} alt={person1.name} />
@@ -73,7 +76,6 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
 
         <Heart className="text-pink-400 shrink-0 h-5 w-5 animate-popup" />
 
-        {/* Person 2 (Spouse) */}
         <div className="flex flex-col items-center gap-1 cursor-pointer pt-1" onClick={(e) => handleCardClick(e, person2.id)}>
           <Avatar className="h-14 w-14 border-2 border-white shadow-lg">
             <AvatarImage src={person2.avatarUrl} alt={person2.name} />
@@ -87,6 +89,17 @@ export function FamilyNodeSpouseCard({ person, spouses }: FamilyNodeSpouseCardPr
           </div>
         </div>
       </div>
+      
+      {isDrawing && (
+          <>
+            <ConnectionPoint personId={person.id} side="top" />
+            <ConnectionPoint personId={person.id} side="bottom" />
+            <ConnectionPoint personId={person.id} side="left" />
+            <ConnectionPoint personId={person.id} side="right" />
+          </>
+        )}
     </div>
   );
-}
+});
+
+FamilyNodeSpouseCard.displayName = "FamilyNodeSpouseCard";
