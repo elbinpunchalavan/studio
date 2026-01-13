@@ -39,7 +39,7 @@ const formSchema = z.object({
 });
 
 function DetailsView({ person }: { person: Person }) {
-  const { openEditMember, deletePerson, openAddMember } = useFamilyTreeStore();
+  const { openEditMember, deletePerson } = useFamilyTreeStore();
 
   return (
     <div className="space-y-4">
@@ -60,12 +60,6 @@ function DetailsView({ person }: { person: Person }) {
       <div className="pt-4 space-y-2">
         <h4 className="font-medium">Actions</h4>
         <div className="flex flex-wrap gap-2">
-           <Button variant="outline" onClick={() => openAddMember(person.id, false)}>
-            <PlusCircle className="mr-2 h-4 w-4" /> Add Child
-          </Button>
-           <Button variant="outline" onClick={() => openAddMember(person.id, true)}>
-            <Heart className="mr-2 h-4 w-4" /> Add Spouse
-          </Button>
           <Button variant="outline" onClick={() => openEditMember(person.id)}>
             <Pencil className="mr-2 h-4 w-4" /> Edit
           </Button>
