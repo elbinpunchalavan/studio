@@ -26,7 +26,7 @@ import { CSS } from '@dnd-kit/utilities';
 type Point = { x: number; y: number };
 
 function DraggableNode({ node, isDrawing }: { node: TreeNode; isDrawing: boolean }) {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: node.id, disabled: isDrawing });
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: node.id, disabled: !isDrawing });
   
   const style = {
     transform: CSS.Transform.toString(transform),
