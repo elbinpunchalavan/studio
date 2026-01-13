@@ -16,6 +16,7 @@ import {
   useSensor,
   useSensors,
   DragEndEvent,
+  DragStartEvent,
   useDraggable,
 } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
@@ -27,6 +28,10 @@ function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDraw
   const { familyTree } = useFamilyTreeStore();
   const {attributes, listeners, setNodeRef, transform} = useDraggable({
     id: node.id,
+    data: {
+        width: node.spouses && node.spouses.length > 0 ? 280 : 140,
+        height: 160
+    },
     disabled: !isDragging,
   });
 
@@ -89,6 +94,7 @@ export function FamilyTreeView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [lineCoords, setLineCoords] = useState<any[]>([]);
+  const draggedNodeDimensions = useRef<{width: number, height: number} | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -137,8 +143,10 @@ export function FamilyTreeView() {
     if (!isDrawingMode && !isDraggingMode && (e.target as HTMLElement).closest('[data-container-id="family-tree-container"]')) {
       setPanning(true);
       setLastPanPoint({ x: e.clientX, y: e.clientY });
-      e.currentTarget.classList.add('cursor-grabbing');
-      e.currentTarget.classList.remove('cursor-grab');
+      if (e.currentTarget instanceof HTMLElement) {
+        e.currentTarget.classList.add('cursor-grabbing');
+        e.currentTarget.classList.remove('cursor-grab');
+      }
     }
   };
 
@@ -173,10 +181,21 @@ export function FamilyTreeView() {
     if (panning) {
       setPanning(false);
       setLastPanPoint(null);
-      if(e.currentTarget) {
+      if(e.currentTarget instanceof HTMLElement) {
          e.currentTarget.classList.remove('cursor-grabbing');
          e.currentTarget.classList.add('cursor-grab');
       }
+    }
+  };
+
+   const handleDragStart = (event: DragStartEvent) => {
+    const { active } = event;
+    const nodeEl = document.getElementById(`person-${active.id}`);
+    if (nodeEl) {
+        draggedNodeDimensions.current = {
+            width: nodeEl.offsetWidth,
+            height: nodeEl.offsetHeight,
+        };
     }
   };
 
@@ -187,9 +206,8 @@ export function FamilyTreeView() {
     const nodeId = active.id as string;
     const node = treeView.find(n => n.id === nodeId);
   
-    if (node && node.position) {
-      const nodeWidth = active.rect.current.initial?.width ?? 0;
-      const nodeHeight = active.rect.current.initial?.height ?? 0;
+    if (node && node.position && draggedNodeDimensions.current) {
+      const { width: nodeWidth, height: nodeHeight } = draggedNodeDimensions.current;
       const gridX = 35;
       const gridY = 40;
   
@@ -216,6 +234,7 @@ export function FamilyTreeView() {
   
       updateNodePosition(nodeId, newPosition);
     }
+    draggedNodeDimensions.current = null;
   };
 
 
@@ -271,17 +290,24 @@ export function FamilyTreeView() {
           p3 = { x: midX, y: p4.y };
         } else {
           // Vertical lines for parent-child
-          p1 = { x: center1.x, y: isEl1Above ? relRect1.bottom : relRect1.top };
-          p4 = { x: center2.x, y: isEl1Above ? relRect2.top : relRect2.bottom };
+          const parentNode = treeView.find(p => p.id === rel.p1);
+          const childNode = treeView.find(p => p.id === rel.p2);
+
+          if (parentNode && childNode) {
+            const parentIsAbove = parentNode.position!.y < childNode.position!.y;
+            p1 = { x: center1.x, y: parentIsAbove ? relRect1.bottom : relRect1.top };
+            p4 = { x: center2.x, y: parentIsAbove ? relRect2.top : relRect2.bottom };
           
-          const midY = p1.y + (p4.y - p1.y)/2;
-          p2 = { x: p1.x, y: midY };
-          p3 = { x: p4.x, y: midY };
+            const midY = p1.y + (p4.y - p1.y)/2;
+            p2 = { x: p1.x, y: midY };
+            p3 = { x: p4.x, y: midY };
+          }
         }
         
-        const points = `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y} ${p4.x},${p4.y}`;
-        
-        return { points, id: `${rel.p1}-${rel.p2}-${rel.type}` };
+        if (p1 && p2 && p3 && p4) {
+          const points = `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y} ${p4.x},${p4.y}`;
+          return { points, id: `${rel.p1}-${rel.p2}-${rel.type}` };
+        }
       }
       return null;
     }).filter(Boolean);
@@ -289,7 +315,7 @@ export function FamilyTreeView() {
     if (JSON.stringify(coords) !== JSON.stringify(lineCoords)) {
       setLineCoords(coords);
     }
-  }, [familyTree.relationships, zoom, lineCoords]);
+  }, [familyTree.relationships, zoom, lineCoords, treeView]);
 
   useEffect(() => {
     updateLineCoordinates();
@@ -346,6 +372,7 @@ export function FamilyTreeView() {
   return (
     <DndContext 
       sensors={sensors} 
+      onDragStart={handleDragStart}
       onDragEnd={handleDragEnd} 
       collisionDetection={closestCenter}
     >
@@ -405,6 +432,7 @@ export function FamilyTreeView() {
             </svg>
           </div>
           <ScrollBar orientation="horizontal" />
+          <ScrollBar />
         </ScrollArea>
       </div>
     </DndContext>
@@ -414,3 +442,4 @@ export function FamilyTreeView() {
     
 
     
+
