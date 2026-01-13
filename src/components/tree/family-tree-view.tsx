@@ -186,7 +186,7 @@ export function FamilyTreeView() {
     if (node && node.position) {
       const nodeWidth = active.rect.current.initial?.width ?? 0;
       const nodeHeight = active.rect.current.initial?.height ?? 0;
-      const columnWidth = 280; // 4 * 70px grid cells
+      const columnWidth = 140; // 4 * 35px grid cells
       const gridY = 80;
   
       // The node's new top-left position
@@ -247,16 +247,16 @@ export function FamilyTreeView() {
         let p1, p2, p3, p4;
 
         if (rel.type === 'spouse') {
-          // Horizontal line for spouses - this logic might need refinement for better visuals
-           p1 = { x: relRect1.left + relRect1.width / 2, y: relRect1.top > relRect2.top ? relRect1.top : relRect1.bottom };
-           p4 = { x: relRect2.left + relRect2.width / 2, y: relRect2.top > relRect1.top ? relRect2.top : relRect2.bottom };
+          // This logic might need refinement for better visuals
+           p1 = { x: center1.x, y: center1.y > center2.y ? relRect1.top : relRect1.bottom };
+           p4 = { x: center2.x, y: center2.y > center1.y ? relRect2.top : relRect2.bottom };
            const midY = center1.y + (center2.y - center1.y) / 2;
            p2 = { x: center1.x, y: midY };
            p3 = { x: center2.x, y: midY };
         } else {
           // Vertical lines for parent-child
-          p1 = { x: center1.x, y: center1.y > center2.y ? relRect1.top : relRect1.bottom };
-          p4 = { x: center2.x, y: center2.y > center1.y ? relRect2.top : relRect2.bottom };
+          p1 = { x: center1.x, y: relRect1.top > relRect2.top ? relRect1.top : relRect1.bottom };
+          p4 = { x: center2.x, y: relRect2.top > relRect1.top ? relRect2.top : relRect2.bottom };
           const midY = p1.y + (p4.y - p1.y)/2;
           p2 = { x: p1.x, y: midY };
           p3 = { x: p4.x, y: midY };
