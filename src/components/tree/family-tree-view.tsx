@@ -165,19 +165,58 @@ export function FamilyTreeView() {
         const rect1 = el1.getBoundingClientRect();
         const rect2 = el2.getBoundingClientRect();
 
-        const p1 = {
-          x: (rect1.left + rect1.width / 2 - containerRect.left) / zoom,
-          y: (rect1.top + rect1.height / 2 - containerRect.top) / zoom,
+        // Convert rects to be relative to the container and zoom level
+        const relRect1 = {
+          left: (rect1.left - containerRect.left) / zoom,
+          top: (rect1.top - containerRect.top) / zoom,
+          right: (rect1.right - containerRect.left) / zoom,
+          bottom: (rect1.bottom - containerRect.top) / zoom,
+          width: rect1.width / zoom,
+          height: rect1.height / zoom
         };
-        const p2 = {
-          x: (rect2.left + rect2.width / 2 - containerRect.left) / zoom,
-          y: (rect2.top + rect2.height / 2 - containerRect.top) / zoom,
+        const relRect2 = {
+          left: (rect2.left - containerRect.left) / zoom,
+          top: (rect2.top - containerRect.top) / zoom,
+          right: (rect2.right - containerRect.left) / zoom,
+          bottom: (rect2.bottom - containerRect.top) / zoom,
+          width: rect2.width / zoom,
+          height: rect2.height / zoom
         };
+
+        const center1 = { x: relRect1.left + relRect1.width / 2, y: relRect1.top + relRect1.height / 2 };
+        const center2 = { x: relRect2.left + relRect2.width / 2, y: relRect2.top + relRect2.height / 2 };
+
+        const getIntersection = (rect: typeof relRect1, otherCenter: Point) => {
+          const selfCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+          const dx = otherCenter.x - selfCenter.x;
+          const dy = otherCenter.y - selfCenter.y;
+          const { width, height } = rect;
+
+          // Check for vertical intersection (top/bottom)
+          let t = height / (2 * Math.abs(dy));
+          let x = selfCenter.x + t * dx;
+          if (x >= rect.left && x <= rect.right) {
+            return { x, y: selfCenter.y + (dy > 0 ? height / 2 : -height / 2) };
+          }
+          
+          // Check for horizontal intersection (left/right)
+          t = width / (2 * Math.abs(dx));
+          let y = selfCenter.y + t * dy;
+          if (y >= rect.top && y <= rect.bottom) {
+            return { x: selfCenter.x + (dx > 0 ? width / 2 : -width / 2), y };
+          }
+
+          return selfCenter; // Fallback to center
+        }
+
+        const p1 = getIntersection(relRect1, center2);
+        const p2 = getIntersection(relRect2, center1);
         
         return { p1, p2, id: `${rel.p1}-${rel.p2}-${rel.type}` };
       }
       return null;
     }).filter(Boolean);
+    
     if (JSON.stringify(coords) !== JSON.stringify(lineCoords)) {
       setLineCoords(coords);
     }
