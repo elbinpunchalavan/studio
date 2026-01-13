@@ -15,9 +15,8 @@ import {
   useSensor,
   useSensors,
   DragEndEvent,
-  DragStartEvent,
-  useDraggable,
 } from '@dnd-kit/core';
+import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { cn } from "@/lib/utils";
 
@@ -26,11 +25,7 @@ type Point = { x: number; y: number };
 function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDrawing: boolean, isDragging: boolean }) {
   const {attributes, listeners, setNodeRef, transform} = useDraggable({
     id: node.id,
-    data: {
-        width: 140, // standard card width
-        height: 160
-    },
-    disabled: !isDrawing && !isDragging,
+    disabled: !isDragging,
   });
 
   const style = transform ? {
@@ -176,8 +171,6 @@ export function FamilyTreeView() {
     const node = treeView.find(n => n.id === nodeId);
   
     if (node && node.position) {
-      const nodeWidth = 140; // 8.75rem
-      const nodeHeight = 160; // 10rem
       const gridX = 35;
       const gridY = 40;
   
@@ -185,17 +178,9 @@ export function FamilyTreeView() {
       const newX = node.position.x + delta.x;
       const newY = node.position.y + delta.y;
   
-      // The center point of the card we want to snap
-      const anchorX = newX + nodeWidth / 2;
-      const anchorY = newY + nodeHeight / 2;
-  
-      // Find the nearest grid intersection point to snap to
-      const snappedGridX = Math.round(anchorX / gridX) * gridX;
-      const snappedGridY = Math.round(anchorY / gridY) * gridY;
-  
-      // Calculate the final top-left position for the node
-      const finalX = snappedGridX - nodeWidth / 2;
-      const finalY = snappedGridY - nodeHeight / 2;
+      // Find the nearest grid line to snap the left and top to
+      const finalX = Math.round(newX / gridX) * gridX;
+      const finalY = Math.round(newY / gridY) * gridY;
   
       const newPosition = {
         x: finalX,
@@ -245,7 +230,6 @@ export function FamilyTreeView() {
         const center2 = { x: relRect2.left + relRect2.width / 2, y: relRect2.top + relRect2.height / 2 };
         
         if (isSpouse) {
-           // For spouses, draw a horizontal-first line between them
           const startX = center1.x < center2.x ? relRect1.right : relRect1.left;
           const endX = center2.x > center1.x ? relRect2.left : relRect2.right;
           
@@ -259,8 +243,8 @@ export function FamilyTreeView() {
           const parentNode = treeView.find(p => p.id === rel.p1);
           const childNode = treeView.find(p => p.id === rel.p2);
 
-          if (parentNode && childNode) {
-            const parentIsAbove = parentNode.position!.y < childNode.position!.y;
+          if (parentNode && childNode && parentNode.position && childNode.position) {
+            const parentIsAbove = parentNode.position.y < childNode.position.y;
             p1 = { x: center1.x, y: parentIsAbove ? relRect1.bottom : relRect1.top };
             p4 = { x: center2.x, y: parentIsAbove ? relRect2.top : relRect2.bottom };
           
@@ -403,6 +387,3 @@ export function FamilyTreeView() {
     </DndContext>
   );
 }
-
-    
-    
