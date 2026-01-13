@@ -16,14 +16,23 @@ import {
   useSensors,
   DragEndEvent,
   DragStartEvent,
-  DragMoveEvent,
+  useDraggable,
 } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 
 type Point = { x: number; y: number };
 
 function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDrawing: boolean, isDragging: boolean }) {
-  const { familyTree } = useFamilyTreeStore();
+  const { familyTree, updateNodePosition } = useFamilyTreeStore();
+  const {attributes, listeners, setNodeRef, transform} = useDraggable({
+    id: node.id,
+    disabled: !isDragging,
+  });
+
+  const style = transform ? {
+    transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+  } : {};
+
   const spouseRel = familyTree.relationships.find(r => r.type === 'spouse' && (r.p1 === node.id || r.p2 === node.id));
 
   // Don't render the spouse again if they are already part of a spouse card
@@ -36,13 +45,25 @@ function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDraw
   }
 
   return (
-    <div id={`dnd-node-${node.id}`} className="relative flex flex-col items-center">
-      <div className="flex items-center">
-        {node.spouses && node.spouses.length > 0 ? (
-          <FamilyNodeSpouseCard person={node} spouses={node.spouses} isDrawing={isDrawing} isDragging={isDragging} />
-        ) : (
-          <FamilyNodeCard person={node} isDrawing={isDrawing} isDragging={isDragging} />
-        )}
+    <div
+      ref={setNodeRef}
+      style={{
+        ...style,
+        position: 'absolute',
+        left: node.position?.x || 0,
+        top: node.position?.y || 0,
+      }}
+      {...listeners}
+      {...attributes}
+    >
+      <div className="relative flex flex-col items-center">
+        <div className="flex items-center">
+          {node.spouses && node.spouses.length > 0 ? (
+            <FamilyNodeSpouseCard person={node} spouses={node.spouses} isDrawing={isDrawing} isDragging={isDragging} />
+          ) : (
+            <FamilyNodeCard person={node} isDrawing={isDrawing} isDragging={isDragging} />
+          )}
+        </div>
       </div>
     </div>
   );
@@ -66,7 +87,6 @@ export function FamilyTreeView() {
   const [isDraggingMode, setIsDraggingMode] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [lineCoords, setLineCoords] = useState<any[]>([]);
-  const [activeId, setActiveId] = useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -82,7 +102,7 @@ export function FamilyTreeView() {
   const toggleDrawingMode = () => {
     setIsDrawingMode(prev => {
       const newIsDrawing = !prev;
-      if (newIsDrawing && isDraggingMode) {
+      if (newIsDrawing) {
         setIsDraggingMode(false);
       }
       return newIsDrawing;
@@ -92,7 +112,7 @@ export function FamilyTreeView() {
   const toggleDraggingMode = () => {
     setIsDraggingMode(prev => {
       const newIsDragging = !prev;
-      if (newIsDragging && isDrawingMode) {
+      if (newIsDragging) {
         setIsDrawingMode(false);
       }
       return newIsDragging;
@@ -127,21 +147,6 @@ export function FamilyTreeView() {
     }
   };
 
-  const handleDragStart = (event: DragStartEvent) => {
-    if (isDraggingMode) {
-        setActiveId(event.active.id as string);
-    }
-  };
-
-  const handleDragMove = (event: DragMoveEvent) => {
-      if (!activeId || !isDraggingMode) return;
-      const { delta } = event;
-      const activeNode = document.getElementById(`dnd-node-${activeId}`);
-      if (activeNode) {
-          activeNode.style.transform = `translate3d(${delta.x}px, ${delta.y}px, 0)`;
-      }
-  };
-
   const handleDragEnd = (event: DragEndEvent) => {
     if (!isDraggingMode) return;
 
@@ -155,12 +160,6 @@ export function FamilyTreeView() {
       };
       updateNodePosition(nodeId, newPosition);
     }
-
-    const activeNode = document.getElementById(`dnd-node-${nodeId}`);
-    if (activeNode) {
-        activeNode.style.transform = '';
-    }
-    setActiveId(null);
   };
 
 
@@ -204,13 +203,13 @@ export function FamilyTreeView() {
 
             if (dx === 0 && dy === 0) return selfCenter;
             
+             // angle of the line
             const angle = Math.atan2(dy, dx);
+            const tanAngle = Math.tan(angle);
 
             const halfWidth = rect.width / 2;
             const halfHeight = rect.height / 2;
             
-            // angle of the line
-            const tanAngle = Math.tan(angle);
             let x_intersect, y_intersect;
 
             if (Math.abs(tanAngle) * halfWidth > halfHeight) {
@@ -282,8 +281,6 @@ export function FamilyTreeView() {
   return (
     <DndContext 
       sensors={sensors} 
-      onDragStart={handleDragStart}
-      onDragMove={handleDragMove}
       onDragEnd={handleDragEnd} 
       collisionDetection={closestCenter}
     >
@@ -309,14 +306,12 @@ export function FamilyTreeView() {
           <div 
             ref={containerRef}
             data-container-id="family-tree-container"
-            className="p-8 relative transition-transform duration-300 flex items-start justify-center"
+            className="p-8 relative transition-transform duration-300"
             style={{ transform: `scale(${zoom})`, transformOrigin: '0 0', width: '200vw', height: '200vh' }}
           >
             <div className="relative w-full h-full">
               {treeView.map((person) => (
-                <div key={person.id}>
-                    <DraggableNode node={person} isDrawing={isDrawingMode} isDragging={isDraggingMode}/>
-                </div>
+                <DraggableNode key={person.id} node={person} isDrawing={isDrawingMode} isDragging={isDraggingMode}/>
               ))}
             </div>
 
