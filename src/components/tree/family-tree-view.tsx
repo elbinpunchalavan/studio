@@ -113,7 +113,7 @@ export function FamilyTreeView() {
       if (newIsDragging) {
         setIsDrawingMode(false);
       }
-      return newIsDrawing;
+      return newIsDragging;
     });
   };
 
