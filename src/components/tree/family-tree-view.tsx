@@ -349,7 +349,7 @@ export function FamilyTreeView() {
             data-container-id="family-tree-container"
             className={cn(
               "p-8 relative transition-transform duration-300",
-              isDraggingMode && "grid-background",
+              (isDraggingMode || isDrawingMode) && "grid-background",
               !isDrawingMode && !isDraggingMode && "cursor-grab"
             )}
             style={{ transform: `scale(${zoom})`, transformOrigin: '0 0', width: '200vw', height: '200vh' }}
