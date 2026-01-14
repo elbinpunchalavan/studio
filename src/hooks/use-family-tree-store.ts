@@ -10,8 +10,7 @@ type SheetMode = "view" | "add" | "edit";
 
 interface DrawingLine {
   startNodeId: string;
-  start: { x: number; y: number };
-  end: { x: number; y: number };
+  points: { x: number; y: number }[];
 }
 
 interface FamilyTreeState {
@@ -32,6 +31,7 @@ interface FamilyTreeState {
   setTreeFromJson: (jsonString: string) => void;
   startDrawingLine: (startNodeId: string, start: { x: number; y: number }) => void;
   updateDrawingLine: (end: { x: number; y: number }) => void;
+  addIntermediatePoint: (point: { x: number; y: number }) => void;
   endDrawingLine: (endNodeId?: string) => void;
   clearRelationships: () => void;
   addRelationship: (relationship: Relationship) => void;
@@ -86,8 +86,7 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
 
   addPerson: (personData, relatedToId, isSpouse = false) => {
     let newPosition = { x: 200, y: 200 };
-    const CARD_WIDTH = 140;
-    const SPOUSE_SPACING = 200; // Horizontal spacing for spouse
+    const SPOUSE_SPACING = 175;
 
     if (relatedToId) {
         const relatedPersonNode = get().treeView.find(p => p.id === relatedToId);
@@ -102,6 +101,7 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
         if (viewport) {
             const { scrollLeft, scrollTop, clientWidth, clientHeight } = viewport;
             const zoom = parseFloat(document.querySelector('[data-container-id="family-tree-container"]')?.style.transform.replace('scale(', '').replace(')', '')) || 1;
+            const CARD_WIDTH = 140;
             newPosition = {
                 x: (scrollLeft + clientWidth / 2) / zoom - CARD_WIDTH / 2,
                 y: (scrollTop + clientHeight / 2) / zoom,
@@ -179,20 +179,33 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
   },
 
   startDrawingLine: (startNodeId, start) => {
-    set({ drawingLine: { startNodeId, start, end: start } });
+    set({ drawingLine: { startNodeId, points: [start, start] } });
   },
 
   updateDrawingLine: (end) => {
     set((state) => {
       if (!state.drawingLine) return {};
-      return { drawingLine: { ...state.drawingLine, end } };
+      const newPoints = [...state.drawingLine.points];
+      newPoints[newPoints.length - 1] = end;
+      return { drawingLine: { ...state.drawingLine, points: newPoints } };
+    });
+  },
+  
+  addIntermediatePoint: (point) => {
+    set((state) => {
+      if (!state.drawingLine) return {};
+      const newPoints = [...state.drawingLine.points];
+      // The last point is the cursor, so we insert the new fixed point before it
+      newPoints.splice(newPoints.length - 1, 0, point);
+      return { drawingLine: { ...state.drawingLine, points: newPoints } };
     });
   },
 
   endDrawingLine: (endNodeId) => {
     const { drawingLine, addRelationship } = get();
     if (drawingLine && endNodeId && drawingLine.startNodeId !== endNodeId) {
-      // Default to p1 being parent of p2
+      // For simplicity, manual line points aren't saved, just the relationship.
+      // A more complex implementation could save the points array in the relationship object.
       addRelationship({ p1: drawingLine.startNodeId, p2: endNodeId, type: "parent" });
     }
     set({ drawingLine: null });
@@ -237,5 +250,3 @@ export const useFamilyTreeStore = create<FamilyTreeState>((set, get) => ({
     });
   },
 }));
-
-    

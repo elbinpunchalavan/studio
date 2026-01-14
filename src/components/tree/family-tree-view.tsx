@@ -7,7 +7,7 @@ import type { TreeNode } from "@/lib/types";
 import { FamilyNodeCard } from "./family-node-card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Button } from "../ui/button";
-import { Pencil, ZoomIn, ZoomOut, Trash2, PlusCircle, Move } from "lucide-react";
+import { Pencil, ZoomIn, ZoomOut, Trash2, PlusCircle, Move, Heart } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -51,7 +51,7 @@ function DraggableNode({ node, isDrawing, isDragging }: { node: TreeNode; isDraw
 
 
 export function FamilyTreeView() {
-  const { treeView, familyTree, drawingLine, updateDrawingLine, endDrawingLine, clearRelationships, openAddMember, updateNodePosition } = useFamilyTreeStore((state) => ({
+  const { treeView, familyTree, drawingLine, updateDrawingLine, endDrawingLine, clearRelationships, openAddMember, updateNodePosition, addIntermediatePoint } = useFamilyTreeStore((state) => ({
     treeView: state.treeView,
     familyTree: state.familyTree,
     drawingLine: state.drawingLine,
@@ -60,6 +60,7 @@ export function FamilyTreeView() {
     clearRelationships: state.clearRelationships,
     openAddMember: state.openAddMember,
     updateNodePosition: state.updateNodePosition,
+    addIntermediatePoint: state.addIntermediatePoint,
   }));
 
   const [zoom, setZoom] = useState(1);
@@ -88,6 +89,9 @@ export function FamilyTreeView() {
       if (newIsDrawing) {
         setIsDraggingMode(false);
       }
+      if (drawingLine) {
+        endDrawingLine(); // Cancel any ongoing drawing
+      }
       return newIsDrawing;
     });
   };
@@ -97,6 +101,9 @@ export function FamilyTreeView() {
       const newIsDragging = !prev;
       if (newIsDragging) {
         setIsDrawingMode(false);
+      }
+      if (drawingLine) {
+        endDrawingLine(); // Cancel any ongoing drawing
       }
       return newIsDragging;
     });
@@ -114,6 +121,23 @@ export function FamilyTreeView() {
   }
 
   const handleMouseDown = (e: MouseEvent) => {
+    const targetIsNode = (e.target as HTMLElement).closest('[id^="person-"]');
+    if (targetIsNode) return;
+
+    if (isDrawingMode && drawingLine) {
+      const point = getContainerCoords(e);
+      if (point) {
+        const gridX = 35;
+        const gridY = 40;
+        const snappedPoint = {
+          x: Math.round(point.x / gridX) * gridX,
+          y: Math.round(point.y / gridY) * gridY,
+        };
+        addIntermediatePoint(snappedPoint);
+      }
+      return;
+    }
+    
     // Only pan if not in drawing/dragging mode and clicking on the background
     if (!isDrawingMode && !isDraggingMode && (e.target as HTMLElement).closest('[data-container-id="family-tree-container"]')) {
       setPanning(true);
@@ -150,7 +174,10 @@ export function FamilyTreeView() {
     if (drawingLine) {
       const target = e.target as HTMLElement;
       const endNodeId = target.closest('[data-person-id]')?.getAttribute('data-person-id') || undefined;
-      endDrawingLine(endNodeId);
+      // If we click on an end node, finish the drawing. Don't add an intermediate point.
+      if (endNodeId) {
+        endDrawingLine(endNodeId);
+      }
     }
     
     if (panning) {
@@ -315,12 +342,35 @@ export function FamilyTreeView() {
   };
 
   const getDrawingLinePoints = () => {
-    if (!drawingLine) return "";
-    const { start, end } = drawingLine;
-    const midY = start.y + (end.y - start.y)/2;
-    return `${start.x},${start.y} ${start.x},${midY} ${end.x},${midY} ${end.x},${end.y}`;
+    if (!drawingLine || drawingLine.points.length < 2) return "";
+    return drawingLine.points.map(p => `${p.x},${p.y}`).join(" ");
   };
 
+  const spousePairsWithHearts = familyTree.relationships
+    .filter(rel => rel.type === 'spouse')
+    .map(rel => {
+      const p1 = treeView.find(p => p.id === rel.p1);
+      const p2 = treeView.find(p => p.id === rel.p2);
+      if (!p1 || !p2 || !p1.position || !p2.position) return null;
+
+      const cardWidth = 140; 
+      const xDiff = Math.abs(p1.position.x - p2.position.x);
+      const yDiff = Math.abs(p1.position.y - p2.position.y);
+      
+      const threshold = 10; // Allow small tolerance
+      
+      // Check if they are side-by-side horizontally
+      if (yDiff < threshold && xDiff > cardWidth - threshold && xDiff < cardWidth + 35 + threshold) {
+        const leftCard = p1.position.x < p2.position.x ? p1 : p2;
+        const heartPosition = {
+          x: leftCard.position.x + cardWidth + (xDiff - cardWidth) / 2,
+          y: leftCard.position.y + 80, // half of card height
+        };
+        return { id: `${p1.id}-${p2.id}-heart`, position: heartPosition };
+      }
+      return null;
+    })
+    .filter(Boolean);
 
   return (
     <DndContext 
@@ -361,6 +411,17 @@ export function FamilyTreeView() {
               {treeView.map((person) => (
                 <DraggableNode key={person.id} node={person} isDrawing={isDrawingMode} isDragging={isDraggingMode}/>
               ))}
+               {spousePairsWithHearts.map(heart =>
+                heart && (
+                  <div
+                    key={heart.id}
+                    className="absolute z-10 heart-container"
+                    style={{ left: heart.position.x, top: heart.position.y }}
+                  >
+                    <Heart className="text-red-500 w-6 h-6 animate-popup" fill="currentColor" />
+                  </div>
+                )
+              )}
             </div>
 
             <svg className="absolute top-0 left-0 w-full h-full pointer-events-none">
