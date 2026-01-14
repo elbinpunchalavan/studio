@@ -172,22 +172,22 @@ export function FamilyTreeView() {
   
     if (node && node.position) {
       const cardWidth = 140; // w-[8.75rem]
-      const cardGap = 20;
-      const snapWidth = cardWidth + cardGap;
+      const cardHeight = 160; // h-40
+      const gridX = 35;
       const gridY = 40;
   
-      const newX = node.position.x + delta.x;
-      const newY = node.position.y + delta.y;
+      // Calculate the new center of the card
+      const newCenterX = node.position.x + delta.x + cardWidth / 2;
+      const newCenterY = node.position.y + delta.y + cardHeight / 2;
   
-      // Snap horizontally in increments of card width + gap
-      const snappedX = Math.round(newX / snapWidth) * snapWidth;
-      
-      // Snap vertically to the grid
-      const snappedY = Math.round(newY / gridY) * gridY;
+      // Find the nearest grid intersection
+      const snappedCenterX = Math.round(newCenterX / gridX) * gridX;
+      const snappedCenterY = Math.round(newCenterY / gridY) * gridY;
   
+      // Calculate the new top-left position to center the card on the intersection
       const newPosition = {
-        x: snappedX,
-        y: snappedY,
+        x: snappedCenterX - cardWidth / 2,
+        y: snappedCenterY - cardHeight / 2,
       };
   
       updateNodePosition(nodeId, newPosition);
