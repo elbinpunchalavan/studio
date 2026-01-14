@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "Individual": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Individual",
+      "type": "object",
+      "description": "Represents a single individual in the family tree.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Individual entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the individual."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the individual."
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "The birth date of the individual.",
+          "format": "date-time"
+        },
+        "deathDate": {
+          "type": "string",
+          "description": "The death date of the individual, if applicable.",
+          "format": "date-time"
+        },
+        "gender": {
+          "type": "string",
+          "description": "The gender of the individual."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL to a photo of the individual, if available.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "gender"
+      ]
+    },
+    "Relationship": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Relationship",
+      "type": "object",
+      "description": "Represents a relationship between two individuals.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Relationship entity."
+        },
+        "individual1Id": {
+          "type": "string",
+          "description": "Reference to Individual 1. (Relationship: Individual 1:N Relationship)"
+        },
+        "individual2Id": {
+          "type": "string",
+          "description": "Reference to Individual 2. (Relationship: Individual 1:N Relationship)"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of relationship (e.g., parent-child, spouse)."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date of the relationship, if applicable.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date of the relationship, if applicable.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "individual1Id",
+        "individual2Id",
+        "type"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/individuals/{individualId}",
+        "definition": {
+          "entityName": "Individual",
+          "schema": {
+            "$ref": "#/backend/entities/Individual"
+          },
+          "description": "Stores individual data for a specific user. Path-based ownership ensures only the authenticated user can access this data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns the individual data."
+            },
+            {
+              "name": "individualId",
+              "description": "The unique identifier for the individual entity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/relationships/{relationshipId}",
+        "definition": {
+          "entityName": "Relationship",
+          "schema": {
+            "$ref": "#/backend/entities/Relationship"
+          },
+          "description": "Stores relationship data for a specific user. Path-based ownership ensures only the authenticated user can access this data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns the relationship data."
+            },
+            {
+              "name": "relationshipId",
+              "description": "The unique identifier for the relationship entity."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to store and synchronize family tree data for the FamilyEcho application. It prioritizes authorization independence and clear security rules.  The design uses path-based ownership to control access to individual family trees and their associated data. This approach avoids complex authorization logic based on parent-child relationships and allows for secure list operations. The structure also denormalizes authorization data to eliminate the need for `get()` calls in security rules, ensuring atomicity of operations.\n\nIndividuals and Relationships are stored as subcollections under a user's document, establishing clear ownership. This also provides implicit QAPs, since listing individuals or relationships is always scoped to the authenticated user. The use of path-based ownership ensures that only the authenticated user can access and modify their data."
+  }
+}

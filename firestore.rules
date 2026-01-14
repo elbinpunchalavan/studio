@@ -1,0 +1,85 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model where all data is private to the authenticated user.
+ * Access is controlled exclusively through the document path, ensuring that a user can only interact with their own data tree.
+ *
+ * Data Structure: All application data, including 'individuals' and 'relationships', is nested within a user-specific
+ * collection: /users/{userId}/... This hierarchical structure makes ownership explicit and simplifies security logic.
+ *
+ * Key Security Decisions:
+ * - Strict Ownership: All read and write operations are restricted to the owner of the data, determined by the {userId} in the path.
+ * - No Public Access: There are no publicly accessible collections. A user must be authenticated to perform any action.
+ * - No User Listing: The top-level /users collection is not defined, implicitly preventing any client from listing all users.
+ * - Path-Based Security: Security is enforced using the document path, which is highly performant and avoids costly database lookups (`get()` calls).
+ *
+ * Denormalization for Authorization: The entire security model relies on the path as a form of denormalization. The user's UID is
+ * part of the path to every document they own, making authorization checks instantaneous without needing to read other documents.
+ *
+ * Structural Segregation: The design uses dedicated subcollections (/individuals, /relationships) under each user, naturally
+ * segregating one user's data from another's. This is a secure and scalable pattern for user-owned content.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------------
+
+    /**
+     * Verifies that a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Verifies that the currently authenticated user's UID matches the
+     * provided userId, typically from the document path.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Verifies ownership for an existing document. Used for update and delete
+     * operations to prevent modification of non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // ----------------------------------------------------------------------
+    // Collection Rules
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description Controls access to an individual's profile within a user's family tree.
+     * @path /users/{userId}/individuals/{individualId}
+     * @allow (create) An authenticated user (UID 'user_abc') can create an individual document at `/users/user_abc/individuals/new_person`.
+     * @deny (get) An authenticated user (UID 'user_xyz') is denied access to read a document at `/users/user_abc/individuals/some_person`.
+     * @principle Restricts access to a user's own data tree, ensuring privacy between users.
+     */
+    match /users/{userId}/individuals/{individualId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Controls access to relationship data within a user's family tree.
+     * @path /users/{userId}/relationships/{relationshipId}
+     * @allow (update) An authenticated user (UID 'user_abc') can update a relationship at `/users/user_abc/relationships/rel_123`.
+     * @deny (delete) An authenticated user (UID 'user_xyz') is denied from deleting a relationship at `/users/user_abc/relationships/rel_123`.
+     * @principle Restricts access to a user's own data tree, ensuring privacy between users.
+     */
+    match /users/{userId}/relationships/{relationshipId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
