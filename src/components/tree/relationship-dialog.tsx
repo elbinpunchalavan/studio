@@ -33,19 +33,12 @@ export function RelationshipDialog() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <Button variant="outline" onClick={() => confirmRelationship("parent")}>
-            {person1?.name} is a Parent of {person2?.name}
+            Parent
           </Button>
-           <Button variant="outline" onClick={() => {
-            // We need a way to specify direction for parent relationship.
-            // For now, let's add a second button. A better UI would be a dropdown.
-            confirmRelationship('parent'); 
-            const store = useFamilyTreeStore.getState();
-            store.addRelationship({ p1: pendingRelationship.p2, p2: pendingRelationship.p1, type: 'parent'});
-            store.cancelRelationship();
-           }}>
-            {person2?.name} is a Parent of {person1?.name}
+           <Button variant="outline" onClick={() => confirmRelationship("child")}>
+            Child
           </Button>
-          <Button onClick={() => confirmRelationship("spouse")}>They are Spouses</Button>
+          <Button onClick={() => confirmRelationship("spouse")}>Spouse</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

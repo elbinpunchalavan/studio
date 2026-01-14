@@ -10,6 +10,7 @@ export interface Person {
 }
 
 export interface Relationship {
+  id: string;
   p1: string; // Person ID 1
   p2: string; // Person ID 2
   type: "spouse" | "parent"; // if parent, p1 is parent of p2
